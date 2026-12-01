@@ -6,6 +6,9 @@
     @if (justRegistered()) {
       <p class="banner banner--success" role="status">Account created. Sign in to continue.</p>
     }
+    @if (accountDeleted()) {
+      <p class="banner banner--success" role="status">Your account has been deleted.</p>
+    }
 
     <app-input
       formControlName="email"

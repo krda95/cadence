@@ -1,0 +1,68 @@
+<div class="delete-account" [class.delete-account--open]="isOpen()">
+  <button
+    type="button"
+    class="delete-account__toggle"
+    aria-controls="delete-account-panel"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggle()"
+  >
+    <span class="delete-account__summary">
+      <span class="delete-account__title">Delete account</span>
+      <span class="delete-account__description">Permanently remove your account and data.</span>
+    </span>
+
+    <svg class="delete-account__chevron" lucideChevronDown aria-hidden="true"></svg>
+  </button>
+
+  <div
+    id="delete-account-panel"
+    class="delete-account__panel"
+    [attr.inert]="isOpen() ? null : ''"
+    [attr.aria-hidden]="!isOpen()"
+  >
+    <div class="delete-account__panel-inner">
+      <form class="delete-account__form" [formGroup]="form" (ngSubmit)="submit()">
+        <p class="delete-account__warning">
+          This deletes your goals, their history and your profile picture, and signs you out. It
+          can't be undone.
+        </p>
+
+        @if (hasPassword()) {
+          <app-input
+            formControlName="secret"
+            label="Password"
+            type="password"
+            autocomplete="current-password"
+          />
+        } @else {
+          <app-input
+            formControlName="secret"
+            [label]="'Type ' + confirmationWord + ' to confirm'"
+            [hint]="'Capital letters, exactly as shown.'"
+            type="text"
+            autocomplete="off"
+          />
+        }
+
+        @if (errorMessage(); as message) {
+          <p class="banner banner--error" role="alert">{{ message }}</p>
+        }
+
+        <div class="delete-account__actions">
+          <app-button variant="secondary" [disabled]="isDeleting()" (click)="close()">
+            Cancel
+          </app-button>
+
+          <app-button
+            type="submit"
+            variant="danger"
+            [loading]="isDeleting()"
+            [disabled]="!canDelete()"
+          >
+            {{ isDeleting() ? 'Deleting…' : 'Delete account' }}
+          </app-button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

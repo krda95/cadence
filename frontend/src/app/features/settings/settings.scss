@@ -68,6 +68,12 @@
 
     font-size: var(--font-size-sm);
   }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
 }
 
 .profile {

@@ -282,6 +282,15 @@ export class InputComponent implements ControlValueAccessor, OnInit, AfterViewIn
       return 'An unknown error occurred. Please try again later.';
     }
 
+    // A validator can carry its own wording: `{ someKey: { message: '…' } }`.
+    const described = Object.values(control.errors).find(
+      (error): error is { message: string } => typeof error?.message === 'string',
+    );
+
+    if (described) {
+      return described.message;
+    }
+
     return 'The value is invalid.';
   }
 }

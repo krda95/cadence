@@ -1,0 +1,26 @@
+@use '../../auth/auth-page' as auth;
+@use '../disclosure';
+
+.delete-account {
+  @include disclosure.row;
+
+  // Destructive rows read in the danger color, like iOS "Delete" rows.
+  &__title,
+  &__chevron {
+    color: var(--color-danger);
+  }
+
+  &__warning {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .banner {
+    @include auth.banner;
+  }
+}
