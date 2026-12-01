@@ -45,3 +45,8 @@ class ResetPasswordRequest(BaseModel):
 
 class RefreshTokenRequest(BaseModel):
     refresh_token: str = Field(min_length=1)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str | None = None
+    confirmation: str | None = None

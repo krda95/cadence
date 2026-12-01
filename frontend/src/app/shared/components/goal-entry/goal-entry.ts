@@ -12,7 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   LucideCheck,
@@ -41,6 +41,7 @@ export const QUICK_ACTION_DELAY_MS = 500;
   imports: [
     Icon,
     DecimalPipe,
+    NgTemplateOutlet,
     LucideCheck,
     LucidePencilLine,
     LucidePencil,
@@ -59,6 +60,8 @@ export class GoalEntry {
   readonly isSaving = input(false);
   readonly saveError = input<string | null>(null);
   readonly dailyImpact = input<DailyImpact | null>(null);
+  /** False on History, where the card shows a past day and must not say "today". */
+  readonly isToday = input(true);
 
   readonly entryValue = signal<number | null>(null);
   readonly entryNote = signal('');
@@ -66,8 +69,15 @@ export class GoalEntry {
   /** What the user just asked for but the server has not confirmed yet. */
   private readonly pendingValue = signal<number | null>(null);
 
-  /** Today's entry as the card should show it right now. */
-  private readonly dayValue = computed(() => this.pendingValue() ?? this.goal().entry_value);
+  /** The shown day's own entry as the card should show it right now (null: nothing logged). */
+  protected readonly dayValue = computed(() => this.pendingValue() ?? this.goal().entry_value);
+
+  /** The typed week total is below what earlier days already logged, so it cannot be saved. */
+  readonly isBelowEarlierDays = computed(() => {
+    const total = this.entryValue();
+
+    return this.isWeekly() && total !== null && total < this.valueBeforeToday();
+  });
 
   /** True from the click until fresh data confirms it, so the number can look "not yet saved". */
   readonly hasUnconfirmedValue = computed(() => this.pendingValue() !== null);

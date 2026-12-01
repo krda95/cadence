@@ -8,10 +8,18 @@ import { scoreBandRanges } from '@shared/utils/score-band';
 import { AvatarEditor } from './avatar-editor/avatar-editor';
 import { RouterLink } from '@angular/router';
 import { ChangePassword } from './change-password/change-password';
+import { DeleteAccount } from './delete-account/delete-account';
 
 @Component({
   selector: 'app-settings',
-  imports: [AvatarEditor, ChangePassword, LucideChevronRight, LucidePencil, RouterLink],
+  imports: [
+    AvatarEditor,
+    ChangePassword,
+    LucideChevronRight,
+    LucidePencil,
+    RouterLink,
+    DeleteAccount,
+  ],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

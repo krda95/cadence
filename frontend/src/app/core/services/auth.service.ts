@@ -15,7 +15,11 @@ import { environment } from '../../../environments/environment';
 import { LoginRequest, LoginResponse, UserProfile } from '@models/loginModel';
 import { RegisterRequest, RegisterResponse } from '@models/registerModel';
 import { ForgotPasswordRequest, MessageResponse } from '@models/forgotModel';
-import { ChangePasswordRequest, ResetPasswordRequest } from '@models/resetModel';
+import {
+  ChangePasswordRequest,
+  DeleteAccountRequest,
+  ResetPasswordRequest,
+} from '@models/resetModel';
 import { AssistantHistoryService } from '@features/assistant/services/assistant-history.service';
 
 @Injectable({ providedIn: 'root' })
@@ -160,5 +164,9 @@ export class AuthService {
 
   changePassword(request: ChangePasswordRequest): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(`${this.apiAuthUrl}/change-password`, request);
+  }
+
+  deleteAccount(request: DeleteAccountRequest): Observable<void> {
+    return this.http.delete<void>(`${this.apiAuthUrl}/account`, { body: request });
   }
 }

@@ -3,6 +3,12 @@
 .login {
   @include auth.page;
 
+  // Short one-line confirmations ("Account created", "Account deleted") read as a status, so
+  // they sit centered; errors stay left-aligned for easier reading.
+  .banner--success {
+    text-align: center;
+  }
+
   &__about {
     display: flex;
 

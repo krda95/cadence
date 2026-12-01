@@ -26,6 +26,7 @@ export class Login {
   readonly errorMessage = signal<string | null>(null);
 
   readonly justRegistered = signal(history.state?.['registered'] === true);
+  readonly accountDeleted = signal(history.state?.['accountDeleted'] === true);
 
   readonly loginForm = this.fb.nonNullable.group({
     email: [
@@ -47,6 +48,7 @@ export class Login {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
     this.justRegistered.set(false);
+    this.accountDeleted.set(false);
 
     defer(() => {
       this.startupService.start();

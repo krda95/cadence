@@ -36,7 +36,8 @@ Freemium model (future consideration).
 - [x] Historical Entries Editing
 - [x] Change of weekly algorithm
 - [x] Quick Increment
-- [-] Google OAuth, Change Password, Close Account
+- [x] Google OAuth, Change Password, Close Account
+- [x] Change weekly entry status
 - [ ] Onboarding Wizard
 - [ ] Goal Templates
 
