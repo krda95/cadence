@@ -418,7 +418,7 @@ describe('GoalEntry', () => {
       fixture.detectChanges();
 
       expect(current()).toBe('6');
-      expect(root().textContent).toContain('Earlier this week: 3 km');
+      expect(root().querySelector('.goal-entry__day')?.textContent?.trim()).toBe('+3 today');
     });
 
     it('does not save clicks that cancel out', () => {
@@ -531,12 +531,100 @@ describe('GoalEntry', () => {
     });
   });
 
-  it('uses the same wording for earlier weekly progress in both modes', () => {
-    render(WEEKLY);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Earlier this week: 3 km');
+  describe("a weekly goal's day share", () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const day = () => el().querySelector('.goal-entry__day');
 
-    render(WEEKLY, true);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Earlier this week: 3 km');
+    function renderOn(goal: GoalEntryDayResponse, isToday: boolean): void {
+      fixture.componentRef.setInput('isToday', isToday);
+      render(goal);
+    }
+
+    it('labels the big number as the running week total', () => {
+      renderOn(WEEKLY, true);
+
+      expect(el().querySelector('.goal-entry__period')?.textContent).toContain('Week so far');
+    });
+
+    it("highlights today's own entry next to the total", () => {
+      renderOn(WEEKLY, true);
+
+      expect(day()?.textContent?.trim()).toBe('+2 today');
+      expect(day()?.classList).toContain('goal-entry__day--logged');
+    });
+
+    it('says plainly when nothing was logged today yet', () => {
+      renderOn({ ...WEEKLY, entry_value: null, period_value: 3 }, true);
+
+      expect(day()?.textContent?.trim()).toBe('Nothing logged yet');
+      expect(day()?.classList).not.toContain('goal-entry__day--logged');
+    });
+
+    it('keeps a logged zero apart from no entry, without a plus sign', () => {
+      renderOn({ ...WEEKLY, entry_value: 0, period_value: 3 }, true);
+
+      expect(day()?.textContent?.trim()).toBe('0 today');
+    });
+
+    it('does not say "today" for a past day', () => {
+      renderOn(WEEKLY, false);
+      expect(day()?.textContent?.trim()).toBe('+2 logged');
+
+      renderOn({ ...WEEKLY, entry_value: null, period_value: 3 }, false);
+      expect(day()?.textContent?.trim()).toBe('Nothing logged');
+    });
+
+    it('is not shown for a daily goal', () => {
+      renderOn(DAILY, true);
+
+      expect(el().querySelector('.goal-entry__period')).toBeNull();
+    });
+
+    it('shows the same line in the editor, with no leftover "Earlier this week"', () => {
+      fixture.componentRef.setInput('isToday', true);
+      render(WEEKLY, true);
+      component.startEditing();
+      fixture.detectChanges();
+
+      expect(el().querySelector('.goal-entry__period')?.textContent).toContain('Week so far');
+      expect(day()?.textContent?.trim()).toBe('+2 today');
+      expect(el().textContent).not.toContain('Earlier this week');
+    });
+
+    it('keeps the line as it was while a new total is typed, as a reference', () => {
+      fixture.componentRef.setInput('isToday', true);
+      render(WEEKLY, true);
+      component.startEditing();
+
+      component.onEntryValueChange('7');
+      fixture.detectChanges();
+
+      expect(day()?.textContent?.trim()).toBe('+2 today');
+    });
+
+    it('explains why a week total below the earlier days cannot be saved', () => {
+      render(WEEKLY, true);
+      component.startEditing();
+
+      component.onEntryValueChange('2');
+      fixture.detectChanges();
+
+      const error = el().querySelector('.goal-entry__error[role="alert"]');
+      expect(error?.textContent).toContain('Earlier days already add up to 3 km.');
+      expect(day()?.textContent?.trim()).toBe('+2 today');
+      expect(component.canSave()).toBe(false);
+    });
+
+    it('shows no such error once the total covers the earlier days', () => {
+      render(WEEKLY, true);
+      component.startEditing();
+
+      component.onEntryValueChange('3');
+      fixture.detectChanges();
+
+      expect(component.isBelowEarlierDays()).toBe(false);
+      expect(el().textContent).not.toContain('Earlier days already add up');
+    });
   });
 
   it('keeps the editor open after saving; the parent closes it on success', () => {

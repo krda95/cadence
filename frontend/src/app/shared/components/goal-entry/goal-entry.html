@@ -67,10 +67,8 @@
           </span>
         </div>
 
-        @if (isWeekly() && todayValue() > 0) {
-          <p class="goal-entry__hint">
-            Earlier this week: {{ valueBeforeToday() | number: '1.0-2' }} {{ goal().unit }}
-          </p>
+        @if (isWeekly()) {
+          <ng-container *ngTemplateOutlet="weekShare" />
         }
       </div>
 
@@ -137,9 +135,7 @@
     } @else {
       <div class="goal-entry__editor">
         @if (isWeekly()) {
-          <p class="goal-entry__hint">
-            Earlier this week: {{ valueBeforeToday() | number: '1.0-2' }} {{ goal().unit }}
-          </p>
+          <ng-container *ngTemplateOutlet="weekShare" />
         }
 
         <div class="goal-entry__field">
@@ -162,6 +158,11 @@
 
         @if (entryValidationError(); as message) {
           <p class="goal-entry__error" role="alert">{{ message }}</p>
+        } @else if (isBelowEarlierDays()) {
+          <p class="goal-entry__error" role="alert">
+            Earlier days already add up to {{ valueBeforeToday() | number: '1.0-2' }}
+            {{ goal().unit }}.
+          </p>
         }
 
         @if (saveError(); as message) {
@@ -203,3 +204,27 @@
     }
   </div>
 </article>
+
+<!-- The big number is the week's running total; this line says how much of it is the shown
+     day's own entry, so nobody mistakes the total for what they just logged. It stays put while
+     editing, as the reference for the new total being typed. -->
+<ng-template #weekShare>
+  <p class="goal-entry__period">
+    <span>Week so far</span>
+
+    @let share = dayValue();
+
+    @if (share === null) {
+      <span class="goal-entry__day">
+        {{ isToday() ? 'Nothing logged yet' : 'Nothing logged' }}
+      </span>
+    } @else {
+      <span
+        class="goal-entry__day goal-entry__day--logged"
+        [class.goal-entry__day--unconfirmed]="hasUnconfirmedValue()"
+        >{{ share > 0 ? '+' : '' }}{{ share | number: '1.0-2' }}
+        {{ isToday() ? 'today' : 'logged' }}</span
+      >
+    }
+  </p>
+</ng-template>
