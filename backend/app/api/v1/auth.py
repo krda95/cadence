@@ -1,14 +1,20 @@
+import logging
+import uuid
 from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.database import get_db_session
 from app.dependencies.auth import CurrentUser, get_current_user
+from app.models.profile import Profile
 from app.schemas.auth import (
     ChangePasswordRequest,
+    DeleteAccountRequest,
     ForgotPasswordRequest,
     LoginRequest,
     LoginResponse,
@@ -18,11 +24,16 @@ from app.schemas.auth import (
     RegisterResponse,
     ResetPasswordRequest,
 )
+from app.services.avatar_service import AvatarService
 
 router = APIRouter(
     prefix="/auth",
     tags=["Auth"],
 )
+
+logger = logging.getLogger(__name__)
+
+DELETE_CONFIRMATION = "DELETE"
 
 
 async def _password_grant(email: str, password: str) -> httpx.Response:
@@ -72,6 +83,71 @@ async def _update_password(access_token: str, password: str) -> httpx.Response:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Authentication service is temporarily unavailable",
         ) from error
+
+
+async def _confirm_account_deletion(
+    payload: DeleteAccountRequest, user: CurrentUser
+) -> None:
+    if "email" not in user.providers:
+        if payload.confirmation != DELETE_CONFIRMATION:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Type {DELETE_CONFIRMATION} to confirm",
+            )
+        return
+
+    if not payload.password or not user.email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Enter your password to delete your account",
+        )
+
+    grant = await _password_grant(user.email, payload.password)
+
+    # 400, not 401: the frontend interceptor treats 401 as an expired session.
+    if grant.status_code in {
+        status.HTTP_400_BAD_REQUEST,
+        status.HTTP_401_UNAUTHORIZED,
+    }:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password is incorrect",
+        )
+
+    if grant.status_code != status.HTTP_200_OK:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to verify password",
+        )
+
+
+async def _delete_auth_user(user_id: uuid.UUID) -> None:
+    settings = get_settings()
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.delete(
+                f"{settings.supabase_url.rstrip('/')}/auth/v1/admin/users/{user_id}",
+                headers={
+                    "apikey": settings.supabase_service_role_key,
+                    "Authorization": f"Bearer {settings.supabase_service_role_key}",
+                },
+            )
+    except httpx.RequestError as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication service is temporarily unavailable",
+        ) from error
+
+    if response.status_code not in {
+        status.HTTP_200_OK,
+        status.HTTP_204_NO_CONTENT,
+        status.HTTP_404_NOT_FOUND,
+    }:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to delete account",
+        )
 
 
 @router.get("/oauth/google", status_code=status.HTTP_307_TEMPORARY_REDIRECT)
@@ -365,3 +441,36 @@ async def change_password(
     return MessageResponse(
         message="Password has been changed successfully",
     )
+
+
+@router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account(
+    payload: DeleteAccountRequest,
+    current_user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> None:
+    await _confirm_account_deletion(payload, current_user)
+
+    profile = await session.get(Profile, current_user.id)
+    avatar_path = profile.avatar_url if profile else None
+
+    if profile is not None:
+        # Goals and their entries go with it (ON DELETE CASCADE).
+        await session.delete(profile)
+        await session.flush()
+
+    await _delete_auth_user(current_user.id)
+
+    try:
+        await session.commit()
+    except Exception:
+        logger.exception(
+            "Auth user %s deleted but profile commit failed", current_user.id
+        )
+        raise
+
+    if avatar_path:
+        try:
+            AvatarService().delete_avatar(avatar_path)
+        except Exception:
+            logger.warning("Could not remove avatar %s of deleted user", avatar_path)
