@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 
-import { LucideChevronRight, LucidePencil } from '@lucide/angular';
+import { LucideArrowRight, LucidePencil } from '@lucide/angular';
 
 import { AuthService } from '@core/services/auth.service';
 import { scoreBandRanges } from '@shared/utils/score-band';
@@ -15,7 +15,7 @@ import { DeleteAccount } from './delete-account/delete-account';
   imports: [
     AvatarEditor,
     ChangePassword,
-    LucideChevronRight,
+    LucideArrowRight,
     LucidePencil,
     RouterLink,
     DeleteAccount,

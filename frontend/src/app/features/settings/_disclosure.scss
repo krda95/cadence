@@ -78,11 +78,24 @@
 
     color: var(--color-primary);
 
-    transition: transform var(--disclosure-duration) var(--ease-out);
+    transition:
+      transform var(--disclosure-duration) var(--ease-out),
+      translate 200ms var(--ease-out);
   }
 
   &--open &__chevron {
-    transform: rotate(180deg);
+    transform: rotate(90deg);
+  }
+
+  @media (hover: hover) {
+    // Nudge in the direction the arrow points: right when collapsed, down when open.
+    &__toggle:hover &__chevron {
+      translate: 2px 0;
+    }
+
+    &--open &__toggle:hover &__chevron {
+      translate: 0 2px;
+    }
   }
 
   &__panel {

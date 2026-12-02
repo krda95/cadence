@@ -281,7 +281,7 @@
       background: var(--color-surface-hover);
     }
 
-    &:hover .settings-about-link__chevron {
+    &:hover .settings-about-link__arrow {
       transform: translateX(2px);
     }
   }
@@ -323,7 +323,7 @@
     text-wrap: pretty;
   }
 
-  &__chevron {
+  &__arrow {
     flex: none;
 
     width: 1.25rem;
@@ -342,7 +342,7 @@
   }
 
   .settings-about-link,
-  .settings-about-link__chevron {
+  .settings-about-link__arrow {
     transition: none;
 
     &:active {
