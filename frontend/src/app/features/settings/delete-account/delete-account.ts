@@ -18,7 +18,7 @@ import {
   ValidatorFn,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideChevronDown } from '@lucide/angular';
+import { LucideChevronRight } from '@lucide/angular';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '@core/services/auth.service';
@@ -39,7 +39,7 @@ const matchesConfirmation: ValidatorFn = (control: AbstractControl): ValidationE
  */
 @Component({
   selector: 'app-delete-account',
-  imports: [ReactiveFormsModule, InputComponent, Button, LucideChevronDown],
+  imports: [ReactiveFormsModule, InputComponent, Button, LucideChevronRight],
   templateUrl: './delete-account.html',
   styleUrl: './delete-account.scss',
 })

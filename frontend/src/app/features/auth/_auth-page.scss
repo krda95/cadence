@@ -104,16 +104,32 @@
     }
   }
 
+  // Inline text links (Forgot password?, Sign up, Log in) share one hover: an underline fades in.
+  // It is always there but transparent, so it can fade instead of popping.
+  .link,
+  .footer a {
+    color: var(--color-primary);
+
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+
+    transition:
+      text-decoration-color 150ms ease,
+      transform 100ms ease-out;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-color: color-mix(in srgb, var(--color-primary) 60%, transparent);
+      }
+    }
+  }
+
   .link {
     align-self: flex-end;
 
-    color: var(--color-primary);
-
     font-size: var(--font-size-sm);
-
-    &:hover {
-      opacity: 0.8;
-    }
   }
 
   .footer {
@@ -125,7 +141,6 @@
     text-align: center;
 
     a {
-      color: var(--color-primary);
       font-weight: var(--font-weight-semibold);
     }
   }

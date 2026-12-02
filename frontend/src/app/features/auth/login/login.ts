@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { LucideArrowRight } from '@lucide/angular';
 
 import { AuthService } from '@core/services/auth.service';
 import { StartupService } from '@core/services/startup.service';
@@ -12,7 +13,7 @@ import { GoogleSignIn } from '../google-sign-in/google-sign-in';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, Button, InputComponent, GoogleSignIn],
+  imports: [ReactiveFormsModule, RouterLink, Button, InputComponent, GoogleSignIn, LucideArrowRight],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

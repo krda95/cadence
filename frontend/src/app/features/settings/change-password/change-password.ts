@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideChevronDown } from '@lucide/angular';
+import { LucideChevronRight } from '@lucide/angular';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '@core/services/auth.service';
@@ -9,13 +9,9 @@ import { Button } from '@shared/ui/button/button';
 import { InputComponent } from '@shared/ui/input/input';
 import { MIN_PASSWORD_LENGTH, passwordsMatchValidator } from '@features/auth/register/register';
 
-/**
- * Collapsed "Password" row in Settings > Account that expands in place into the change form.
- * Changing a password is rare, so the form stays out of sight until asked for.
- */
 @Component({
   selector: 'app-change-password',
-  imports: [ReactiveFormsModule, InputComponent, Button, LucideChevronDown],
+  imports: [ReactiveFormsModule, InputComponent, Button, LucideChevronRight],
   templateUrl: './change-password.html',
   styleUrl: './change-password.scss',
 })
