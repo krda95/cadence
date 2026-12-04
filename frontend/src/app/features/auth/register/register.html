@@ -44,6 +44,10 @@
   </form>
 
   <app-google-sign-in [disabled]="isSubmitting()" />
+  <p class="consent">
+    By creating an account, you agree to our
+    <a routerLink="/terms">Terms of Service</a> and <a routerLink="/privacy">Privacy Policy</a>.
+  </p>
 
   <p class="footer">
     Already have an account?

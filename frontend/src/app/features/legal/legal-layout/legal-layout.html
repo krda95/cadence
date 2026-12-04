@@ -1,0 +1,21 @@
+<div class="legal-layout">
+  <header class="legal-layout__header">
+    <a [routerLink]="homeRoute" class="legal-layout__brand" aria-label="Cadence">
+      <app-logo />
+    </a>
+
+    <a [routerLink]="homeRoute" class="legal-layout__back">
+      <span aria-hidden="true">←</span>
+      Back to Cadence
+    </a>
+  </header>
+
+  <main>
+    <article class="legal-layout__article">
+      <h1 class="legal-layout__title">{{ heading() }}</h1>
+      <p class="legal-layout__updated">Last updated: {{ lastUpdated() }}</p>
+
+      <ng-content />
+    </article>
+  </main>
+</div>

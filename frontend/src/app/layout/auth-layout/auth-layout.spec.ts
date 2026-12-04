@@ -29,4 +29,10 @@ describe('AuthLayout', () => {
     expect(el().querySelector('.content__brand .logo--lg')).toBeTruthy();
     expect(el().querySelector('.content__brand')?.getAttribute('aria-label')).toBe('Cadence');
   });
+
+  it('links to the privacy policy and terms of service', () => {
+    const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('.content__legal a'));
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/privacy', '/terms']);
+  });
 });

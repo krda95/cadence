@@ -20,14 +20,17 @@
   </aside>
 
   <main class="content">
-    <!-- One column, so the brand and the form share the same left edge at every width. -->
     <div class="content__column">
-      <!-- The hero is hidden on small screens, so the brand moves above the form. -->
       <a class="content__brand" routerLink="/login" aria-label="Cadence">
         <app-logo size="lg" />
       </a>
 
       <router-outlet />
+      <nav class="content__legal" aria-label="Legal">
+        <a routerLink="/privacy">Privacy Policy</a>
+        <span aria-hidden="true">·</span>
+        <a routerLink="/terms">Terms of Service</a>
+      </nav>
     </div>
   </main>
 </div>

@@ -82,4 +82,12 @@ describe('Register', () => {
       state: { registered: true, email: 'ada@example.com' },
     });
   });
+
+  it('tells the user which terms they accept by creating an account', () => {
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.consent a'),
+    );
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/terms', '/privacy']);
+  });
 });
