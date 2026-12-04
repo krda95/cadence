@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 /**
@@ -14,6 +14,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class SiteFooter {
   private readonly document = inject(DOCUMENT);
+
+  /** The rule above the footer, for pages where nothing else sets it apart from the content. */
+  readonly divider = input(true);
 
   scrollToTop(): void {
     const view = this.document.defaultView;

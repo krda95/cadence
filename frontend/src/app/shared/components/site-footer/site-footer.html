@@ -1,4 +1,4 @@
-<footer class="site-footer">
+<footer class="site-footer" [class.site-footer--divided]="divider()">
   <nav class="site-footer__links" aria-label="Cadence">
     <a routerLink="/privacy" routerLinkActive="is-current" ariaCurrentWhenActive="page">
       Privacy Policy
@@ -16,7 +16,5 @@
     <span aria-hidden="true">↑</span>
   </button>
 
-  <p class="site-footer__note">
-    <ng-content>© 2026 Cadence</ng-content>
-  </p>
+  <p class="site-footer__note">© 2026 Cadence · Krystian Dajewski</p>
 </footer>

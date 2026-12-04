@@ -13,12 +13,6 @@ import { SiteFooter } from './site-footer';
 })
 class DefaultNoteHost {}
 
-@Component({
-  imports: [SiteFooter],
-  template: `<app-site-footer>© 2026 Someone else</app-site-footer>`,
-})
-class CustomNoteHost {}
-
 describe('SiteFooter', () => {
   let fixture: ComponentFixture<DefaultNoteHost>;
 
@@ -27,7 +21,7 @@ describe('SiteFooter', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DefaultNoteHost, CustomNoteHost],
+      imports: [DefaultNoteHost],
       providers: [provideRouter([])],
     }).compileComponents();
 
@@ -45,17 +39,20 @@ describe('SiteFooter', () => {
     ]);
   });
 
-  it('shows the Cadence copyright unless the page gives its own note', async () => {
-    expect(el().querySelector('.site-footer__note')?.textContent?.trim()).toBe('© 2026 Cadence');
+  it('shows the Cadence copyright', () => {
+    expect(el().querySelector('.site-footer__note')?.textContent?.trim()).toBe(
+      '© 2026 Cadence · Krystian Dajewski',
+    );
+  });
 
-    const custom = TestBed.createComponent(CustomNoteHost);
-    await custom.whenStable();
+  it('draws a rule above itself unless the page turns it off', async () => {
+    expect(el().querySelector('.site-footer--divided')).toBeTruthy();
 
-    expect(
-      (custom.nativeElement as HTMLElement)
-        .querySelector('.site-footer__note')
-        ?.textContent?.trim(),
-    ).toBe('© 2026 Someone else');
+    const footer = TestBed.createComponent(SiteFooter);
+    footer.componentRef.setInput('divider', false);
+    await footer.whenStable();
+
+    expect((footer.nativeElement as HTMLElement).querySelector('.site-footer--divided')).toBeNull();
   });
 
   it('scrolls back to the top and moves focus to the page title', () => {
