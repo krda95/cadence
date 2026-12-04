@@ -12,10 +12,28 @@
 
   <main>
     <article class="legal-layout__article">
-      <h1 class="legal-layout__title">{{ heading() }}</h1>
+      <!-- tabindex="-1" lets "Back to top" move focus here without adding a tab stop. -->
+      <h1 #title class="legal-layout__title" tabindex="-1">{{ heading() }}</h1>
       <p class="legal-layout__updated">Last updated: {{ lastUpdated() }}</p>
 
       <ng-content />
+
+      <footer class="legal-layout__footer">
+        <nav class="legal-layout__related" aria-label="Legal">
+          <a routerLink="/privacy" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+            Privacy Policy
+          </a>
+          <span aria-hidden="true">·</span>
+          <a routerLink="/terms" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+            Terms of Service
+          </a>
+        </nav>
+
+        <button type="button" class="legal-layout__top" (click)="scrollToTop()">
+          Back to top
+          <span aria-hidden="true">↑</span>
+        </button>
+      </footer>
     </article>
   </main>
 </div>

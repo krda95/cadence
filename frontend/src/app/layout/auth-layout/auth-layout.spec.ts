@@ -35,4 +35,17 @@ describe('AuthLayout', () => {
 
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/privacy', '/terms']);
   });
+
+  it('links to the story behind Cadence in the footer', () => {
+    expect(el().querySelector('.content__footer .content__about')?.getAttribute('href')).toBe(
+      '/about',
+    );
+  });
+
+  it('opens every footer link in a new tab, so a half-filled form is kept', () => {
+    const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('.content__footer a'));
+
+    expect(links).toHaveLength(3);
+    expect(links.every((link) => link.target === '_blank' && link.rel === 'noopener')).toBe(true);
+  });
 });

@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from openai import APIConnectionError, APIStatusError, APITimeoutError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,6 +9,8 @@ from app.dependencies.auth import CurrentUser, get_current_user
 from app.schemas.ai_chat import AIChatRequest, AIChatResponse
 from app.services.ai_chat_service import generate_ai_response
 from app.services.ai_context_service import get_ai_user_context
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/ai",
@@ -47,6 +51,11 @@ async def chat(
         ) from error
 
     except APIStatusError as error:
+        logger.error(
+            "OpenAI returned %s: %s",
+            error.status_code,
+            error.message,
+        )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="AI service returned an error",

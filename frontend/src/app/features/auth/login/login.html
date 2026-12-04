@@ -58,14 +58,4 @@
       >Sign up</a
     >
   </p>
-  <div class="login__about">
-    <a
-      [routerLink]="isSubmitting() ? null : '/about'"
-      [attr.aria-disabled]="isSubmitting()"
-      [attr.tabindex]="isSubmitting() ? -1 : null"
-    >
-      Behind Cadence
-      <svg class="login__about-arrow" lucideArrowRight aria-hidden="true"></svg>
-    </a>
-  </div>
 </div>

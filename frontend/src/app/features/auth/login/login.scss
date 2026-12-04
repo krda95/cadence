@@ -9,64 +9,6 @@
     text-align: center;
   }
 
-  &__about {
-    display: flex;
-
-    justify-content: center;
-
-    margin-top: var(--space-5);
-
-    padding-top: var(--space-5);
-
-    border-top: 1px solid var(--color-border);
-
-    a {
-      display: inline-flex;
-
-      align-items: center;
-
-      gap: var(--space-2);
-
-      color: var(--color-text-secondary);
-
-      font-size: var(--font-size-sm);
-
-      text-decoration: none;
-
-      transition: color 150ms ease;
-
-      @media (hover: hover) {
-        &:hover {
-          color: var(--color-primary);
-        }
-
-        &:hover .login__about-arrow {
-          transform: translateX(2px);
-        }
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--color-primary);
-
-        outline-offset: 3px;
-
-        border-radius: var(--radius-sm);
-      }
-    }
-  }
-  &__about-arrow {
-    flex: none;
-
-    width: 1em;
-    height: 1em;
-
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
-
   a[aria-disabled='true'] {
     opacity: 0.4;
 

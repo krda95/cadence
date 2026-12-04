@@ -89,5 +89,6 @@ describe('Register', () => {
     );
 
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/terms', '/privacy']);
+    expect(links.every((link) => link.target === '_blank')).toBe(true);
   });
 });
