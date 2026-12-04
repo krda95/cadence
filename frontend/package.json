@@ -6,6 +6,7 @@
     "start": "ng serve",
     "start:mobile": "ng serve --host 0.0.0.0",
     "build": "ng build",
+    "postbuild": "cp dist/frontend/browser/index.csr.html dist/frontend/browser/index.html",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -18,7 +19,9 @@
     "@angular/core": "^22.0.0",
     "@angular/forms": "^22.0.0",
     "@angular/platform-browser": "^22.0.0",
-    "@angular/router": "^22.0.0",
+    "@angular/platform-server": "^22.0.4",
+    "@angular/router": "^22.0.4",
+    "@angular/ssr": "^22.0.5",
     "@lucide/angular": "^1.23.0",
     "@lucide/icons": "^1.31.0",
     "moment": "^2.30.1",

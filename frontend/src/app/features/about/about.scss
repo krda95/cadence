@@ -454,14 +454,6 @@
 .about-footer {
   width: min(100% - 4rem, var(--about-max));
   margin-inline: auto;
-  padding: 2rem 0;
-
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
 }
 
 @media (max-width: 768px) {
@@ -490,10 +482,6 @@
 
   .about-footer {
     width: min(100% - 2rem, var(--about-max));
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    text-align: center;
   }
 }
 

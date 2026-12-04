@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+// Wide screens: links and the note on the left, "Back to top" on the right.
+// Narrow screens: one centred column, so wrapped links never leave a ragged edge.
+.site-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'links top'
+    'note  top';
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+
+  padding-block: var(--space-6) var(--space-8);
+  border-top: 1px solid var(--color-border);
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'links'
+      'note'
+      'top';
+    justify-items: center;
+    gap: var(--space-3);
+    text-align: center;
+  }
+
+  &__links {
+    grid-area: links;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+
+    @media (max-width: 640px) {
+      justify-content: center;
+    }
+  }
+
+  &__note {
+    grid-area: note;
+    margin: 0;
+    font-size: var(--font-size-xs);
+  }
+
+  &__top {
+    grid-area: top;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0;
+
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__links a,
+  &__top {
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition:
+      color var(--transition-fast),
+      transform 100ms ease-out;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-primary);
+      }
+    }
+  }
+
+  &__links a {
+    color: inherit;
+
+    &.is-current {
+      color: var(--color-text-primary);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+}

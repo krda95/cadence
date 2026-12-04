@@ -1,0 +1,65 @@
+<div class="landing">
+  <header class="landing__header">
+    <a routerLink="/home" class="landing__brand" aria-label="Cadence home">
+      <app-logo />
+    </a>
+
+    @if (isLoggedIn) {
+      <a routerLink="/dashboard" class="landing__nav-link">Open Cadence</a>
+    } @else {
+      <a routerLink="/login" class="landing__nav-link">Sign in</a>
+    }
+  </header>
+
+  <main>
+    <section class="landing__hero" aria-labelledby="landing-title">
+      <p class="landing__eyebrow">Cadence · Habit and goal tracker</p>
+
+      <h1 id="landing-title" class="landing__title">Build the habits that move you forward.</h1>
+
+      <p class="landing__lead">
+        Cadence is a free habit and goal tracker. Set daily or weekly goals, log your progress in a
+        tap or in plain words, and see how consistent you really are, all in one calm, quiet place.
+      </p>
+
+      <div class="landing__actions">
+        @if (isLoggedIn) {
+          <a routerLink="/dashboard" class="landing__button landing__button--primary">
+            Open your dashboard
+          </a>
+        } @else {
+          <a routerLink="/register" class="landing__button landing__button--primary">
+            Create a free account
+          </a>
+          <a routerLink="/login" class="landing__button landing__button--secondary">Sign in</a>
+        }
+      </div>
+    </section>
+
+    <section class="landing__features" aria-labelledby="features-title">
+      <h2 id="features-title" class="landing__section-title">What you can do with Cadence</h2>
+
+      <ul class="landing__feature-list">
+        @for (feature of features; track feature.title) {
+          <li class="landing__feature">
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="landing__google" aria-labelledby="google-title">
+      <h2 id="google-title" class="landing__section-title">Signing in with Google</h2>
+      <p>
+        You can create a Cadence account with an email and password, or with your Google account. If
+        you choose Google, Cadence receives only your name, email address and profile picture, and
+        uses them only to create and identify your account. Cadence never reads your Gmail, Drive,
+        contacts or any other Google data.
+        <a routerLink="/privacy" fragment="google-user-data">How we handle Google user data</a>
+      </p>
+    </section>
+  </main>
+
+  <app-site-footer class="landing__footer" />
+</div>
