@@ -26,35 +26,9 @@ describe('LegalLayout', () => {
     expect(component).toBeTruthy();
   });
 
-  it('links to both legal documents at the end of the page', () => {
-    const links = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(
-        '.legal-layout__related a',
-      ),
-    );
-
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/privacy', '/terms']);
-  });
-
-  it('scrolls back to the top and moves focus to the title', () => {
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
-    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-    const element = fixture.nativeElement as HTMLElement;
-
-    element.querySelector<HTMLButtonElement>('.legal-layout__top')?.click();
-
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-    expect(document.activeElement).toBe(element.querySelector('h1'));
-  });
-
-  it('jumps without animation when the user prefers reduced motion', () => {
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
-    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-
-    (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLButtonElement>('.legal-layout__top')
-      ?.click();
-
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+  it('ends with the shared site footer', () => {
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('article app-site-footer'),
+    ).toBeTruthy();
   });
 });

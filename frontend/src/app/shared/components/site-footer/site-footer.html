@@ -1,0 +1,20 @@
+<footer class="site-footer" [class.site-footer--divided]="divider()">
+  <nav class="site-footer__links" aria-label="Cadence">
+    <a routerLink="/privacy" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+      Privacy Policy
+    </a>
+    <a routerLink="/terms" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+      Terms of Service
+    </a>
+    <a routerLink="/about" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+      Behind Cadence
+    </a>
+  </nav>
+
+  <button type="button" class="site-footer__top" (click)="scrollToTop()">
+    Back to top
+    <span aria-hidden="true">↑</span>
+  </button>
+
+  <p class="site-footer__note">© 2026 Cadence · Krystian Dajewski</p>
+</footer>

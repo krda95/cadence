@@ -1,3 +1,4 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { AuthLayout } from '@layout/auth-layout/auth-layout';
 import { Login } from '@features/auth/login/login';
@@ -13,17 +14,25 @@ import { Settings } from '@features/settings/settings';
 import { Today } from '@features/today/today';
 import { History } from '@features/history/history';
 import { AuthCallback } from '@features/auth/auth-callback/auth-callback';
+import { AuthService } from '@core/services/auth.service';
 
 export const routes: Routes = [
+  {
+    // The site root opens the app for a signed-in user and the public home page for everyone else.
+    path: '',
+    pathMatch: 'full',
+    redirectTo: () => (inject(AuthService).isLoggedIn() ? '/dashboard' : '/home'),
+  },
+  {
+    // Public and prerendered at build time, so it must not touch browser-only APIs on the server.
+    path: 'home',
+    title: 'Cadence · Habit and goal tracker',
+    loadComponent: () => import('@features/landing/landing').then((m) => m.Landing),
+  },
   {
     path: '',
     component: AuthLayout,
     children: [
-      {
-        path: '',
-        redirectTo: 'login',
-        pathMatch: 'full',
-      },
       {
         path: 'login',
         component: Login,
