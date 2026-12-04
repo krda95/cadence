@@ -38,6 +38,7 @@ Freemium model (future consideration).
 - [x] Quick Increment
 - [x] Google OAuth, Change Password, Close Account
 - [x] Change weekly entry status
+- [ ] Privacy Policy & Terms of Service pages
 - [ ] Onboarding Wizard
 - [ ] Goal Templates
 
@@ -59,6 +60,9 @@ Freemium model (future consideration).
 
 ### Phase 4 – Product Maturity
 
+- [ ] Public landing page (app homepage instead of /login)
+- [ ] Own domain + Supabase Custom Domain
+- [ ] Google OAuth branding verification
 - [ ] What's New
 - [ ] Passkeys
 - [ ] Advanced Analytics
@@ -98,3 +102,9 @@ Freemium model (future consideration).
 - The project serves both portfolio and SaaS goals.
 - Freemium is the preferred future monetization model.
 - Activity Chart is the next planned feature.
+
+### 2026-12-04
+
+- Google OAuth branding verification is deferred until Cadence has its own domain.
+- The unverifiable `*.supabase.co` authorized domain will be solved with Supabase Custom Domain, not by moving to Google Identity Services.
+- Privacy Policy and Terms pages are built now, because they don't depend on the domain.

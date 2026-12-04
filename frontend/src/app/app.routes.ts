@@ -55,6 +55,16 @@ export const routes: Routes = [
     loadComponent: () => import('@features/about/about').then((m) => m.About),
   },
   {
+    path: 'privacy',
+    title: 'Privacy Policy · Cadence',
+    loadComponent: () => import('@features/legal/privacy/privacy').then((m) => m.Privacy),
+  },
+  {
+    path: 'terms',
+    title: 'Terms of Service · Cadence',
+    loadComponent: () => import('@features/legal/terms/terms').then((m) => m.Terms),
+  },
+  {
     path: '',
     component: AppLayout,
     canActivate: [authGuard],

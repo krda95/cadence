@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     supabase_avatar_bucket: str = "avatars"
 
     openai_api_key: str
-    openai_model: str = "gpt-5-mini"
+    openai_model: str = "gpt-6.1-terra"
 
     model_config = SettingsConfigDict(
         env_file=".env",
