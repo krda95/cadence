@@ -25,3 +25,9 @@ class ProgressStatus(str, Enum):
     ACHIEVED = "achieved"
     EXCEEDED = "exceeded"
     MISSED = "missed"
+
+
+class OnboardingStatus(str, Enum):
+    PENDING = "pending"
+    COMPLETED = "completed"
+    DISMISSED = "dismissed"
