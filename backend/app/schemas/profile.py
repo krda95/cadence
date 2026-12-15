@@ -1,7 +1,9 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
+
+from app.models.enums import OnboardingStatus
 
 
 class ProfileResponse(BaseModel):
@@ -14,3 +16,15 @@ class ProfileResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     has_password: bool
+    onboarding_status: OnboardingStatus | None
+
+
+class OnboardingStatusUpdate(BaseModel):
+    status: OnboardingStatus
+
+    @field_validator("status")
+    @classmethod
+    def status_must_be_final(cls, value: OnboardingStatus) -> OnboardingStatus:
+        if value == OnboardingStatus.PENDING:
+            raise ValueError("Onboarding status cannot be set back to pending")
+        return value
