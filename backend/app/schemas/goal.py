@@ -96,6 +96,21 @@ class GoalFromTemplateCreate(BaseModel):
         return self
 
 
+class GoalTemplateResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    key: GoalTemplateKey
+    name: str
+    icon: str
+    color: str
+    unit: str
+    period: GoalPeriod
+    target_type: GoalTargetType
+    target_value: float
+    quick_action_type: GoalQuickActionType
+    quick_action_step: float | None
+
+
 def validate_goal_target(
     target_type: GoalTargetType,
     target_value: float,

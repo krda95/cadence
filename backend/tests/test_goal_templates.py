@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.models.enums import GoalPeriod, GoalQuickActionType, GoalTargetType
-from app.schemas.goal import GoalFromTemplateCreate
+from app.schemas.goal import GoalFromTemplateCreate, GoalTemplateResponse
 from app.services.goal_templates import (
     GOAL_TEMPLATES,
     GoalTemplateKey,
@@ -127,3 +127,13 @@ def test_from_template_payload_rejects_invalid_input(
             target_type=target_type,
             target_value=target_value,
         )
+
+
+def test_template_response_serializes_every_template() -> None:
+    responses = [
+        GoalTemplateResponse.model_validate(template)
+        for template in GOAL_TEMPLATES.values()
+    ]
+
+    assert [response.key for response in responses] == list(GoalTemplateKey)
+    assert responses[0].target_value == 7000

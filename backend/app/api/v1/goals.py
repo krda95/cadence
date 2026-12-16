@@ -2,7 +2,7 @@ import uuid
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db_session
@@ -12,6 +12,7 @@ from app.models.goal import Goal
 from app.models.goal_entry import GoalEntry
 from app.schemas.goal import (
     GoalCreate,
+    GoalFromTemplateCreate,
     GoalReorderRequest,
     GoalResponse,
     GoalUpdate,
@@ -38,6 +39,8 @@ from app.services.goal_entry_service import (
 from app.services.goal_entry_service import (
     upsert_goal_entry as upsert_goal_entry_service,
 )
+from app.services.goal_service import create_goal_for_owner
+from app.services.goal_templates import build_goal_create
 from app.services.progress_service import (
     calculate_daily_progress,
     calculate_progress_range,
@@ -62,38 +65,26 @@ async def create_goal(
     current_user: CurrentUser = Depends(get_current_user),
     session: AsyncSession = Depends(get_db_session),
 ) -> Goal:
-    max_position = await session.scalar(
-        select(func.max(Goal.position)).where(
-            Goal.owner_id == current_user.id,
-            Goal.period == payload.period,
-        )
+    return await create_goal_for_owner(session, current_user.id, payload)
+
+
+@router.post(
+    "/from-template",
+    response_model=GoalResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_goal_from_template(
+    payload: GoalFromTemplateCreate,
+    current_user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> Goal:
+    goal_create = build_goal_create(
+        payload.template_key,
+        payload.target_type,
+        payload.target_value,
     )
 
-    next_position = (max_position if max_position is not None else -1) + 1
-    goal = Goal(
-        owner_id=current_user.id,
-        name=payload.name,
-        icon=payload.icon,
-        color=payload.color,
-        unit=payload.unit,
-        period=payload.period,
-        target_type=payload.target_type,
-        target_value=payload.target_value,
-        quick_action_type=payload.quick_action_type,
-        quick_action_step=(
-            payload.quick_action_step
-            if payload.quick_action_type == GoalQuickActionType.INCREMENT
-            else None
-        ),
-        is_active=payload.is_active,
-        position=next_position,
-    )
-
-    session.add(goal)
-    await session.commit()
-    await session.refresh(goal)
-
-    return goal
+    return await create_goal_for_owner(session, current_user.id, goal_create)
 
 
 @router.get(
