@@ -4,7 +4,9 @@ import {
   GoalCreate,
   GoalEntryDayResponse,
   GoalEntryResponse,
+  GoalFromTemplateCreate,
   GoalResponse,
+  GoalTemplate,
   GoalUpdate,
 } from '../../models/goalModel';
 import { environment } from '../../../environments/environment';
@@ -17,6 +19,7 @@ import { DailyProgressResponse, DayProgressResponse } from '@models/progressMode
 export class GoalsService {
   private readonly http = inject(HttpClient);
   private readonly apiGoalsUrl = `${environment.apiUrl}/goals`;
+  private readonly apiTemplatesUrl = `${environment.apiUrl}/goal-templates`;
 
   createGoal(goal: GoalCreate) {
     return this.http.post<GoalCreate>(this.apiGoalsUrl, goal);
@@ -38,6 +41,14 @@ export class GoalsService {
 
   getGoals(): Observable<GoalResponse[]> {
     return this.http.get<GoalResponse[]>(this.apiGoalsUrl);
+  }
+
+  getTemplates(): Observable<GoalTemplate[]> {
+    return this.http.get<GoalTemplate[]>(this.apiTemplatesUrl);
+  }
+
+  createFromTemplate(body: GoalFromTemplateCreate): Observable<GoalResponse> {
+    return this.http.post<GoalResponse>(`${this.apiGoalsUrl}/from-template`, body);
   }
 
   deleteGoal(id: string): Observable<GoalResponse> {

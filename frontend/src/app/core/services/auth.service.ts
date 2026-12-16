@@ -169,4 +169,11 @@ export class AuthService {
   deleteAccount(request: DeleteAccountRequest): Observable<void> {
     return this.http.delete<void>(`${this.apiAuthUrl}/account`, { body: request });
   }
+  setOnboardingStatus(status: 'completed' | 'dismissed'): void {
+    this.currentUser.update((user) => (user ? { ...user, onboarding_status: status } : user));
+
+    this.http.patch<void>(`${this.apiMeUrl}/onboarding`, { status }).subscribe({
+      error: (error) => console.error('Failed to save onboarding status', error),
+    });
+  }
 }

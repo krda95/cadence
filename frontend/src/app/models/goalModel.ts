@@ -15,6 +15,28 @@ export interface GoalCreate {
   is_active: boolean;
 }
 
+export type GoalTemplateKey =
+  'steps' | 'water' | 'workouts' | 'reading' | 'meditation' | 'screen_time';
+
+export interface GoalTemplate {
+  key: GoalTemplateKey;
+  name: string;
+  icon: string;
+  color: string;
+  unit: string;
+  period: GoalPeriod;
+  target_type: GoalTargetType;
+  target_value: number;
+  quick_action_type: GoalQuickActionType;
+  quick_action_step: number | null;
+}
+
+export interface GoalFromTemplateCreate {
+  template_key: GoalTemplateKey;
+  target_type: GoalTargetType;
+  target_value: number;
+}
+
 export interface GoalUpdate {
   name?: string;
   icon?: string | null;
