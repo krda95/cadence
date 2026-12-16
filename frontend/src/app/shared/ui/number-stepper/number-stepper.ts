@@ -28,6 +28,8 @@ export class NumberStepper implements ControlValueAccessor {
   readonly min = input<number | null>(0);
   readonly max = input<number | null>(null);
   readonly ariaLabel = input<string | null>(null);
+  /** Id of a message that explains the value, e.g. a validation error under the field. */
+  readonly describedBy = input<string | null>(null);
   readonly invalid = input(false);
   readonly disabled = input(false);
 

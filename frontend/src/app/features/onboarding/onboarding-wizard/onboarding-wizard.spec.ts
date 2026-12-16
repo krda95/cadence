@@ -349,3 +349,32 @@ describe('OnboardingWizard: saving goals', () => {
     expect(s.navigate).toHaveBeenCalledWith(['/today']);
   });
 });
+
+describe('OnboardingWizard: guidance', () => {
+  let s: Setup;
+
+  beforeEach(() => {
+    s = setup();
+  });
+
+  it.each([
+    ['min', null, 'Enter a target.'],
+    ['max', -1, 'Enter 0 or more.'],
+    ['min', 0, '"At least" needs a value above 0.'],
+    ['max', 0, null],
+  ] as const)('explains a %s target of %s', (targetType, value, message) => {
+    pick(s.component, 'water');
+    s.component.setTargetType('water', targetType);
+    s.component.setTargetValue('water', value);
+
+    expect(s.component.rows()[0].error).toBe(message);
+  });
+
+  it('enters step 2 forward and returns to step 1 backward', () => {
+    pick(s.component, 'water');
+    expect(s.component.stepEnterClass()).toBe('wizard--enter-forward');
+
+    s.component.back();
+    expect(s.component.stepEnterClass()).toBe('wizard--enter-back');
+  });
+});

@@ -24,6 +24,8 @@ export interface WizardRow extends Draft {
   template: GoalTemplate;
   saved: boolean;
   failed: boolean;
+  /** Why the target cannot be saved, shown under the row; null when it is fine. */
+  error: string | null;
   valid: boolean;
 }
 
@@ -60,6 +62,12 @@ export class OnboardingWizard {
   readonly saving = signal(false);
   readonly confirmingLeave = signal(false);
 
+  /** Continue slides the next step in from the right; Back returns it the same way. */
+  private readonly direction = signal<'forward' | 'back'>('forward');
+  readonly stepEnterClass = computed(() =>
+    this.direction() === 'forward' ? 'wizard--enter-forward' : 'wizard--enter-back',
+  );
+
   private readonly continueSetupButton = viewChild('continueSetupButton', {
     read: ElementRef<HTMLElement>,
   });
@@ -76,12 +84,15 @@ export class OnboardingWizard {
           target_value: template.target_value,
         };
 
+        const error = targetError(draft);
+
         return {
           template,
           ...draft,
           saved: this.saved().includes(template.key),
           failed: this.failed().includes(template.key),
-          valid: isValidTarget(draft),
+          error,
+          valid: error === null,
         };
       }),
   );
@@ -135,12 +146,14 @@ export class OnboardingWizard {
 
   next(): void {
     if (this.step() === 1 && this.canContinue()) {
+      this.direction.set('forward');
       this.step.set(2);
     }
   }
 
   back(): void {
     if (this.step() === 2 && !this.saving()) {
+      this.direction.set('back');
       this.step.set(1);
     }
   }
@@ -272,10 +285,18 @@ const PERIOD_LABELS: Record<GoalPeriod, string> = {
 };
 
 /** Same rule as the backend: a value is required, never negative, and "At least" needs more than 0. */
-function isValidTarget({ target_type, target_value }: Draft): boolean {
-  if (target_value === null || !Number.isFinite(target_value) || target_value < 0) {
-    return false;
+function targetError({ target_type, target_value }: Draft): string | null {
+  if (target_value === null || !Number.isFinite(target_value)) {
+    return 'Enter a target.';
   }
 
-  return target_type === 'max' || target_value > 0;
+  if (target_value < 0) {
+    return 'Enter 0 or more.';
+  }
+
+  if (target_type === 'min' && target_value === 0) {
+    return '"At least" needs a value above 0.';
+  }
+
+  return null;
 }

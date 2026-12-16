@@ -7,7 +7,7 @@
   (closed)="onDialogClosed()"
 >
   @if (confirmingLeave()) {
-    <section class="wizard" aria-labelledby="wizard-leave-title">
+    <section class="wizard" aria-labelledby="wizard-leave-title" animate.enter="wizard--fade-in">
       <h3 class="wizard__heading" id="wizard-leave-title">Leave setup?</h3>
       <p class="wizard__intro">The goals you picked won't be created.</p>
 
@@ -17,8 +17,11 @@
       </div>
     </section>
   } @else if (step() === 1) {
-    <section class="wizard">
-      <h3 class="wizard__heading">What would you like to track?</h3>
+    <section class="wizard" [animate.enter]="stepEnterClass()">
+      <div class="wizard__header">
+        <p class="wizard__step">Step 1 of 2</p>
+        <h3 class="wizard__heading">What would you like to track?</h3>
+      </div>
       <p class="wizard__intro">
         Pick a few goals to get started. Log your progress on Today and see how you're doing over
         time on Dashboard.
@@ -30,6 +33,7 @@
             type="button"
             class="wizard__chip"
             [class.wizard__chip--selected]="isSelected(template.key)"
+            [style.--goal-color]="template.color"
             [attr.aria-pressed]="isSelected(template.key)"
             (click)="toggle(template.key)"
           >
@@ -45,8 +49,11 @@
       </div>
     </section>
   } @else {
-    <section class="wizard">
-      <h3 class="wizard__heading">Set your targets</h3>
+    <section class="wizard" [animate.enter]="stepEnterClass()">
+      <div class="wizard__header">
+        <p class="wizard__step">Step 2 of 2</p>
+        <h3 class="wizard__heading">Set your targets</h3>
+      </div>
       <p class="wizard__intro">You can change everything else later in Goals.</p>
 
       <ul class="wizard__rows">
@@ -76,7 +83,8 @@
                 [step]="row.template.quick_action_step ?? 1"
                 [min]="0"
                 [ariaLabel]="row.template.name + ' target, ' + targetUnitLabel(row.template)"
-                [invalid]="!row.valid"
+                [describedBy]="row.error ? 'wizard-error-' + row.template.key : null"
+                [invalid]="row.error !== null"
                 [disabled]="row.saved || saving()"
                 (valueChange)="setTargetValue(row.template.key, $event)"
               />
@@ -85,6 +93,13 @@
 
             @if (row.saved) {
               <span class="wizard__row-status">Saved</span>
+            } @else if (row.error) {
+              <span
+                class="wizard__row-status wizard__row-status--error"
+                [id]="'wizard-error-' + row.template.key"
+              >
+                {{ row.error }}
+              </span>
             } @else if (row.failed) {
               <span class="wizard__row-status wizard__row-status--error" role="alert">
                 Couldn't save. Try again.

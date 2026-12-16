@@ -115,6 +115,14 @@ describe('NumberStepper', () => {
     expect(stepper.value()).toBe(5);
   });
 
+  it('points to the message that explains the value', () => {
+    create(0);
+    fixture.componentRef.setInput('describedBy', 'water-error');
+    fixture.detectChanges();
+
+    expect(input().getAttribute('aria-describedby')).toBe('water-error');
+  });
+
   it('keeps the − / + buttons out of the tab order', () => {
     create(1);
 

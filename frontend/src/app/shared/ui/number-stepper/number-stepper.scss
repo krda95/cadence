@@ -65,18 +65,37 @@
 
     cursor: pointer;
 
+    transition:
+      background 200ms ease,
+      transform 200ms ease;
+
     svg {
       width: 16px;
       height: 16px;
     }
 
-    &:hover:not(:disabled) {
-      color: var(--color-text-primary);
-      background: var(--color-surface-hover);
+    // Touch screens would keep the hover look after a tap, so only real pointers get it.
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        color: var(--color-text-primary);
+        background: var(--color-surface-hover);
+      }
     }
 
+    // Feedback on press, not on release.
     &:active:not(:disabled) {
+      color: var(--color-text-primary);
       background: var(--color-surface-active);
+      transform: scale(0.92);
+      transition-duration: 80ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:active:not(:disabled) {
+        transform: none;
+      }
     }
 
     &:disabled {

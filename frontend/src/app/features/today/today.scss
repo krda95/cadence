@@ -27,9 +27,18 @@
   }
 
   &__hint-close {
-    padding: 0 var(--space-1);
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+
+    // A 44px touch target; the negative margin keeps the banner from growing around it.
+    width: 44px;
+    height: 44px;
+    margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0;
+    padding: 0;
 
     border: 0;
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--color-text-secondary);
 
@@ -37,6 +46,18 @@
     line-height: 1;
 
     cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-text-primary);
+        background: var(--color-surface-hover);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
   }
 
   &__header {
