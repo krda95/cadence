@@ -1,0 +1,58 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+
+import { AuthService } from './auth.service';
+import { UserProfile } from '@models/loginModel';
+import { environment } from '../../../environments/environment';
+
+describe('AuthService.setOnboardingStatus', () => {
+  let service: AuthService;
+  let http: HttpTestingController;
+
+  const url = `${environment.apiUrl}/me/onboarding`;
+  const user: UserProfile = {
+    id: '1',
+    email: 'a@b.c',
+    has_password: true,
+    profileInitial: 'A',
+    onboarding_status: 'pending',
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+    service.currentUser.set(user);
+  });
+
+  afterEach(() => http.verify());
+
+  it('sends PATCH with the status', () => {
+    service.setOnboardingStatus('completed');
+
+    const req = http.expectOne(url);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ status: 'completed' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('updates the cached profile before the server answers', () => {
+    service.setOnboardingStatus('dismissed');
+
+    expect(service.currentUser()?.onboarding_status).toBe('dismissed');
+    http.expectOne(url).flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('keeps the local status and does not throw when the server fails', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    service.setOnboardingStatus('dismissed');
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(service.currentUser()?.onboarding_status).toBe('dismissed');
+    expect(consoleError).toHaveBeenCalled();
+  });
+});

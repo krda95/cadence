@@ -10,6 +10,8 @@ export interface LoginResponse {
   token_type: string;
 }
 
+export type OnboardingStatus = 'pending' | 'completed' | 'dismissed';
+
 export interface UserProfile {
   id: string;
   email: string;
@@ -17,4 +19,5 @@ export interface UserProfile {
   avatar_url?: string | null;
   has_password: boolean;
   profileInitial: string;
+  onboarding_status?: OnboardingStatus | null;
 }

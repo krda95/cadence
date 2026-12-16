@@ -1,0 +1,120 @@
+<app-modal
+  title="Set up Cadence"
+  size="xl"
+  [open]="true"
+  [guarded]="true"
+  (closeRequested)="onCloseRequested()"
+  (closed)="onDialogClosed()"
+>
+  @if (confirmingLeave()) {
+    <section class="wizard" aria-labelledby="wizard-leave-title" animate.enter="wizard--fade-in">
+      <h3 class="wizard__heading" id="wizard-leave-title">Leave setup?</h3>
+      <p class="wizard__intro">The goals you picked won't be created.</p>
+
+      <div class="wizard__actions">
+        <app-button variant="danger" (click)="discardAndExit()">Discard and exit</app-button>
+        <app-button #continueSetupButton (click)="continueSetup()">Continue setup</app-button>
+      </div>
+    </section>
+  } @else if (step() === 1) {
+    <section class="wizard" [animate.enter]="stepEnterClass()">
+      <div class="wizard__header">
+        <p class="wizard__step">Step 1 of 2</p>
+        <h3 class="wizard__heading">What would you like to track?</h3>
+      </div>
+      <p class="wizard__intro">
+        Pick a few goals to get started. Log your progress on Today and see how you're doing over
+        time on Dashboard.
+      </p>
+
+      <div class="wizard__chips">
+        @for (template of templates(); track template.key) {
+          <button
+            type="button"
+            class="wizard__chip"
+            [class.wizard__chip--selected]="isSelected(template.key)"
+            [style.--goal-color]="template.color"
+            [attr.aria-pressed]="isSelected(template.key)"
+            (click)="toggle(template.key)"
+          >
+            <app-icon [name]="template.icon" [color]="template.color" [size]="18" />
+            {{ template.name }}
+          </button>
+        }
+      </div>
+
+      <div class="wizard__actions">
+        <app-button variant="secondary" (click)="requestClose()">Skip for now</app-button>
+        <app-button [disabled]="!canContinue()" (click)="next()">Continue</app-button>
+      </div>
+    </section>
+  } @else {
+    <section class="wizard" [animate.enter]="stepEnterClass()">
+      <div class="wizard__header">
+        <p class="wizard__step">Step 2 of 2</p>
+        <h3 class="wizard__heading">Set your targets</h3>
+      </div>
+      <p class="wizard__intro">You can change everything else later in Goals.</p>
+
+      <ul class="wizard__rows">
+        @for (row of rows(); track row.template.key) {
+          <li
+            class="wizard__row"
+            [class.wizard__row--saved]="row.saved"
+            [class.wizard__row--failed]="row.failed"
+          >
+            <span class="wizard__row-name">
+              <app-icon [name]="row.template.icon" [color]="row.template.color" [size]="18" />
+              {{ row.template.name }}
+            </span>
+
+            <app-select
+              class="wizard__type"
+              [label]="row.template.name + ' target type'"
+              [options]="targetTypeOptions"
+              [ngModel]="row.target_type"
+              [disabled]="row.saved || saving()"
+              (ngModelChange)="setTargetType(row.template.key, $event)"
+            />
+
+            <span class="wizard__target" [style.--goal-color]="row.template.color">
+              <app-number-stepper
+                [value]="row.target_value"
+                [step]="row.template.quick_action_step ?? 1"
+                [min]="0"
+                [ariaLabel]="row.template.name + ' target, ' + targetUnitLabel(row.template)"
+                [describedBy]="row.error ? 'wizard-error-' + row.template.key : null"
+                [invalid]="row.error !== null"
+                [disabled]="row.saved || saving()"
+                (valueChange)="setTargetValue(row.template.key, $event)"
+              />
+              <span class="wizard__row-unit">{{ targetUnitLabel(row.template) }}</span>
+            </span>
+
+            @if (row.saved) {
+              <span class="wizard__row-status">Saved</span>
+            } @else if (row.error) {
+              <span
+                class="wizard__row-status wizard__row-status--error"
+                [id]="'wizard-error-' + row.template.key"
+              >
+                {{ row.error }}
+              </span>
+            } @else if (row.failed) {
+              <span class="wizard__row-status wizard__row-status--error" role="alert">
+                Couldn't save. Try again.
+              </span>
+            }
+          </li>
+        }
+      </ul>
+
+      <div class="wizard__actions">
+        <app-button variant="secondary" [disabled]="saving()" (click)="back()">Back</app-button>
+        <app-button [disabled]="!canSubmit()" [loading]="saving()" (click)="submit()">
+          {{ submitLabel() }}
+        </app-button>
+      </div>
+    </section>
+  }
+</app-modal>

@@ -2,6 +2,7 @@
   #dialog
   class="modal"
   [class.modal--lg]="size() === 'lg'"
+  [class.modal--xl]="size() === 'xl'"
   aria-labelledby="modal-title"
   (close)="onClose()"
   (cancel)="onCancel($event)"

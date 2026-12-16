@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db_session
 from app.dependencies.auth import CurrentUser, get_current_user
 from app.models.profile import Profile
-from app.schemas.profile import ProfileResponse
+from app.schemas.profile import OnboardingStatusUpdate, ProfileResponse
 from app.services.avatar_service import AvatarService
 
 router = APIRouter(tags=["Users"])
@@ -37,10 +37,28 @@ async def get_my_profile(
         email=current_user.email,
         display_name=profile.display_name,
         avatar_url=avatar_url,
+        onboarding_status=profile.onboarding_status,
         created_at=profile.created_at,
         updated_at=profile.updated_at,
         has_password="email" in current_user.providers,
     )
+
+
+@router.patch("/me/onboarding", status_code=status.HTTP_204_NO_CONTENT)
+async def update_my_onboarding_status(
+    payload: OnboardingStatusUpdate,
+    current_user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> None:
+    profile = await session.get(Profile, current_user.id)
+
+    if profile is None:
+        profile = Profile(id=current_user.id, display_name=current_user.username)
+        session.add(profile)
+
+    profile.onboarding_status = payload.status
+
+    await session.commit()
 
 
 @router.post("/me/avatar", response_model=ProfileResponse)
@@ -95,6 +113,7 @@ async def upload_my_avatar(
         email=current_user.email,
         display_name=profile.display_name,
         avatar_url=profile.avatar_url,
+        onboarding_status=profile.onboarding_status,
         created_at=profile.created_at,
         updated_at=profile.updated_at,
         has_password="email" in current_user.providers,

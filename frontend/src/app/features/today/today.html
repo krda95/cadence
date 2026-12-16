@@ -42,6 +42,20 @@
     }
   </header>
 
+  @if (onboarding.showTodayHint()) {
+    <div class="today__hint" role="status">
+      <p class="today__hint-text">Log your first result here. See how you're doing on Dashboard.</p>
+      <button
+        type="button"
+        class="today__hint-close"
+        aria-label="Dismiss hint"
+        (click)="onboarding.dismissTodayHint()"
+      >
+        &times;
+      </button>
+    </div>
+  }
+
   @if (goalsResource.error()) {
     <div class="today__empty" role="alert">
       <h2 class="today__empty-title">Couldn't load your goals</h2>

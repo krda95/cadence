@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 
-import { LucideArrowRight, LucidePencil } from '@lucide/angular';
+import { LucideArrowRight, LucidePencil, LucideSparkles } from '@lucide/angular';
 
 import { AuthService } from '@core/services/auth.service';
 import { scoreBandRanges } from '@shared/utils/score-band';
@@ -9,6 +9,7 @@ import { AvatarEditor } from './avatar-editor/avatar-editor';
 import { RouterLink } from '@angular/router';
 import { ChangePassword } from './change-password/change-password';
 import { DeleteAccount } from './delete-account/delete-account';
+import { OnboardingService } from '@features/onboarding/onboarding.service';
 
 @Component({
   selector: 'app-settings',
@@ -16,6 +17,7 @@ import { DeleteAccount } from './delete-account/delete-account';
     AvatarEditor,
     ChangePassword,
     LucideArrowRight,
+    LucideSparkles,
     LucidePencil,
     RouterLink,
     DeleteAccount,
@@ -26,6 +28,7 @@ import { DeleteAccount } from './delete-account/delete-account';
 export class Settings {
   readonly currentUser = inject(AuthService).currentUser;
   readonly thresholds = scoreBandRanges();
+  readonly onboarding = inject(OnboardingService);
 
   readonly isAvatarEditorOpen = signal(false);
 

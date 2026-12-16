@@ -6,6 +6,7 @@ import { AssistantService } from '@core/api/assistant.service';
 
 import { DailyProgressResponse } from '@models/progressModel';
 import { GoalEntryDayResponse } from '@models/goalModel';
+import { OnboardingService } from '@features/onboarding/onboarding.service';
 import { Today } from './today';
 
 const GOAL: GoalEntryDayResponse = {
@@ -222,5 +223,24 @@ describe('Today', () => {
 
     expect(http.match((req) => req.url.endsWith('/entries'))).toHaveLength(1);
     expect(http.match((req) => req.url.endsWith('/progress/daily'))).toHaveLength(1);
+  });
+  it('shows the setup hint once, until dismissed or Today is left', async () => {
+    const onboarding = TestBed.inject(OnboardingService);
+    entries().flush([GOAL]);
+    daily().flush(SCORE);
+
+    onboarding.showHintOnToday();
+    await settle();
+    expect(el().querySelector('.today__hint')?.textContent).toContain(
+      "Log your first result here. See how you're doing on Dashboard.",
+    );
+
+    el().querySelector<HTMLButtonElement>('.today__hint-close')!.click();
+    await settle();
+    expect(el().querySelector('.today__hint')).toBeNull();
+
+    onboarding.showHintOnToday();
+    fixture.destroy();
+    expect(onboarding.showTodayHint()).toBe(false);
   });
 });

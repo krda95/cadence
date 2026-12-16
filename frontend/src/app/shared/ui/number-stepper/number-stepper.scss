@@ -1,0 +1,106 @@
+:host {
+  display: inline-block;
+}
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover:not(.stepper--disabled) {
+    border-color: var(--goal-color, var(--color-primary));
+  }
+
+  &:focus-within {
+    border-color: var(--goal-color, var(--color-primary));
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--goal-color, var(--color-primary)) 20%, transparent);
+  }
+
+  &--invalid,
+  &--invalid:hover,
+  &--invalid:focus-within {
+    border-color: var(--color-danger);
+  }
+
+  &--disabled {
+    opacity: 0.6;
+  }
+
+  &__input {
+    flex: 1 1 4.5rem;
+    width: 4.5rem;
+    min-width: 0;
+    // Same box as app-select's trigger (13px + line height), so both sit at one height in a row.
+    padding: 13px var(--space-1);
+
+    border: 0;
+    background: none;
+    color: var(--color-text-primary);
+    outline: none;
+
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  &__button {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    padding: 0;
+
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--color-text-secondary);
+
+    cursor: pointer;
+
+    transition:
+      background 200ms ease,
+      transform 200ms ease;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    // Touch screens would keep the hover look after a tap, so only real pointers get it.
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        color: var(--color-text-primary);
+        background: var(--color-surface-hover);
+      }
+    }
+
+    // Feedback on press, not on release.
+    &:active:not(:disabled) {
+      color: var(--color-text-primary);
+      background: var(--color-surface-active);
+      transform: scale(0.92);
+      transition-duration: 80ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:active:not(:disabled) {
+        transform: none;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}

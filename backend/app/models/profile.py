@@ -1,11 +1,12 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text, func
+from sqlalchemy import DateTime, Enum, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
+from app.models.enums import OnboardingStatus
 
 
 class Profile(Base):
@@ -24,6 +25,16 @@ class Profile(Base):
     avatar_url: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
+    )
+
+    onboarding_status: Mapped[OnboardingStatus | None] = mapped_column(
+        Enum(
+            OnboardingStatus,
+            name="onboarding_status",
+            values_callable=lambda enum: [item.value for item in enum],
+        ),
+        nullable=True,
+        server_default=OnboardingStatus.PENDING.value,
     )
 
     created_at: Mapped[datetime] = mapped_column(
