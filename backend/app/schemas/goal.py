@@ -4,7 +4,12 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models.enums import GoalPeriod, GoalQuickActionType, GoalTargetType
+from app.models.enums import (
+    GoalPeriod,
+    GoalQuickActionType,
+    GoalTargetType,
+    GoalTemplateKey,
+)
 
 
 class GoalCreate(BaseModel):
@@ -75,6 +80,20 @@ class GoalResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     position: int
+
+
+class GoalFromTemplateCreate(BaseModel):
+    template_key: GoalTemplateKey
+    target_type: GoalTargetType
+    target_value: float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validate_target(self) -> Self:
+        validate_goal_target(
+            target_type=self.target_type,
+            target_value=self.target_value,
+        )
+        return self
 
 
 def validate_goal_target(

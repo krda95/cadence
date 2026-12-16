@@ -31,3 +31,12 @@ class OnboardingStatus(str, Enum):
     PENDING = "pending"
     COMPLETED = "completed"
     DISMISSED = "dismissed"
+
+
+class GoalTemplateKey(str, Enum):
+    STEPS = "steps"
+    WATER = "water"
+    WORKOUTS = "workouts"
+    READING = "reading"
+    MEDITATION = "meditation"
+    SCREEN_TIME = "screen_time"

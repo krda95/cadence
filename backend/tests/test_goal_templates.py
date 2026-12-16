@@ -1,12 +1,13 @@
 import pytest
+from pydantic import ValidationError
+
+from app.models.enums import GoalPeriod, GoalQuickActionType, GoalTargetType
+from app.schemas.goal import GoalFromTemplateCreate
 from app.services.goal_templates import (
     GOAL_TEMPLATES,
     GoalTemplateKey,
     build_goal_create,
 )
-from pydantic import ValidationError
-
-from app.models.enums import GoalPeriod, GoalQuickActionType, GoalTargetType
 
 MIN = GoalTargetType.MIN
 MAX = GoalTargetType.MAX
@@ -84,3 +85,45 @@ def test_max_target_zero_is_allowed() -> None:
     goal = build_goal_create(GoalTemplateKey.SCREEN_TIME, MAX, 0)
 
     assert goal.target_value == 0
+
+
+@pytest.mark.parametrize(
+    ("template_key", "target_type", "target_value"),
+    [
+        ("steps", "min", 7000),
+        ("water", "max", 3.5),
+        ("screen_time", "max", 0),
+    ],
+)
+def test_from_template_payload_accepts_valid_input(
+    template_key: str, target_type: str, target_value: float
+) -> None:
+    payload = GoalFromTemplateCreate(
+        template_key=template_key,
+        target_type=target_type,
+        target_value=target_value,
+    )
+
+    assert payload.template_key is GoalTemplateKey(template_key)
+    assert payload.target_type is GoalTargetType(target_type)
+    assert payload.target_value == target_value
+
+
+@pytest.mark.parametrize(
+    ("template_key", "target_type", "target_value"),
+    [
+        ("pizza", "min", 7000),
+        ("water", "foo", 2),
+        ("steps", "min", -1),
+        ("steps", "min", 0),
+    ],
+)
+def test_from_template_payload_rejects_invalid_input(
+    template_key: str, target_type: str, target_value: float
+) -> None:
+    with pytest.raises(ValidationError):
+        GoalFromTemplateCreate(
+            template_key=template_key,
+            target_type=target_type,
+            target_value=target_value,
+        )
