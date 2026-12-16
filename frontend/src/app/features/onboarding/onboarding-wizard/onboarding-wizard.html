@@ -1,0 +1,68 @@
+@if (step() === 1) {
+  <section class="wizard">
+    <h3 class="wizard__heading">What would you like to track?</h3>
+    <p class="wizard__intro">
+      Pick a few goals to get started. Log your progress on Today and see how you're doing over
+      time on Dashboard.
+    </p>
+
+    <div class="wizard__chips">
+      @for (template of templates(); track template.key) {
+        <button
+          type="button"
+          class="wizard__chip"
+          [class.wizard__chip--selected]="isSelected(template.key)"
+          [attr.aria-pressed]="isSelected(template.key)"
+          (click)="toggle(template.key)"
+        >
+          <app-icon [name]="template.icon" [color]="template.color" [size]="18" />
+          {{ template.name }}
+        </button>
+      }
+    </div>
+
+    <div class="wizard__actions">
+      <app-button [disabled]="!canContinue()" (click)="next()">Continue</app-button>
+    </div>
+  </section>
+} @else {
+  <section class="wizard">
+    <h3 class="wizard__heading">Set your targets</h3>
+
+    <ul class="wizard__rows">
+      @for (row of rows(); track row.template.key) {
+        <li class="wizard__row">
+          <span class="wizard__row-name">
+            <app-icon [name]="row.template.icon" [color]="row.template.color" [size]="18" />
+            {{ row.template.name }}
+          </span>
+
+          <select
+            class="wizard__field"
+            [attr.aria-label]="row.template.name + ' target type'"
+            [value]="row.target_type"
+            (change)="onTypeChange(row.template.key, $event)"
+          >
+            <option value="min">At least</option>
+            <option value="max">At most</option>
+          </select>
+
+          <input
+            class="wizard__field wizard__field--value"
+            type="number"
+            min="0"
+            [attr.aria-label]="row.template.name + ' target value'"
+            [value]="row.target_value ?? ''"
+            (input)="onValueInput(row.template.key, $event)"
+          />
+
+          <span class="wizard__row-unit">{{ row.template.unit }} / {{ row.template.period }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="wizard__actions">
+      <app-button variant="secondary" (click)="back()">Back</app-button>
+    </div>
+  </section>
+}
