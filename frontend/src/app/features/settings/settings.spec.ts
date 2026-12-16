@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { AuthService } from '@core/services/auth.service';
 import { UserProfile } from '@models/loginModel';
+import { OnboardingService } from '@features/onboarding/onboarding.service';
 import { Settings } from './settings';
 
 describe('Settings', () => {
@@ -52,5 +53,18 @@ describe('Settings', () => {
     ).map((node) => node.textContent?.trim());
 
     expect(values).toEqual(['91–100%', '76–90%', '61–75%', '0–60%']);
+  });
+  it('opens the setup wizard from Getting started for any account', () => {
+    fixture.detectChanges();
+    const onboarding = TestBed.inject(OnboardingService);
+
+    const button = Array.from(
+      el().querySelectorAll<HTMLButtonElement>(
+        '[aria-labelledby="settings-getting-started"] button',
+      ),
+    ).find((node) => node.textContent?.includes('Run setup wizard'));
+    button!.click();
+
+    expect(onboarding.isOpen()).toBe(true);
   });
 });

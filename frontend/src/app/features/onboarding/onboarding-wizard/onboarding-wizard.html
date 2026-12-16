@@ -1,68 +1,105 @@
-@if (step() === 1) {
-  <section class="wizard">
-    <h3 class="wizard__heading">What would you like to track?</h3>
-    <p class="wizard__intro">
-      Pick a few goals to get started. Log your progress on Today and see how you're doing over
-      time on Dashboard.
-    </p>
+<app-modal
+  title="Set up Cadence"
+  size="xl"
+  [open]="true"
+  [guarded]="true"
+  (closeRequested)="onCloseRequested()"
+  (closed)="onDialogClosed()"
+>
+  @if (confirmingLeave()) {
+    <section class="wizard" aria-labelledby="wizard-leave-title">
+      <h3 class="wizard__heading" id="wizard-leave-title">Leave setup?</h3>
+      <p class="wizard__intro">The goals you picked won't be created.</p>
 
-    <div class="wizard__chips">
-      @for (template of templates(); track template.key) {
-        <button
-          type="button"
-          class="wizard__chip"
-          [class.wizard__chip--selected]="isSelected(template.key)"
-          [attr.aria-pressed]="isSelected(template.key)"
-          (click)="toggle(template.key)"
-        >
-          <app-icon [name]="template.icon" [color]="template.color" [size]="18" />
-          {{ template.name }}
-        </button>
-      }
-    </div>
+      <div class="wizard__actions">
+        <app-button variant="danger" (click)="discardAndExit()">Discard and exit</app-button>
+        <app-button #continueSetupButton (click)="continueSetup()">Continue setup</app-button>
+      </div>
+    </section>
+  } @else if (step() === 1) {
+    <section class="wizard">
+      <h3 class="wizard__heading">What would you like to track?</h3>
+      <p class="wizard__intro">
+        Pick a few goals to get started. Log your progress on Today and see how you're doing over
+        time on Dashboard.
+      </p>
 
-    <div class="wizard__actions">
-      <app-button [disabled]="!canContinue()" (click)="next()">Continue</app-button>
-    </div>
-  </section>
-} @else {
-  <section class="wizard">
-    <h3 class="wizard__heading">Set your targets</h3>
-
-    <ul class="wizard__rows">
-      @for (row of rows(); track row.template.key) {
-        <li class="wizard__row">
-          <span class="wizard__row-name">
-            <app-icon [name]="row.template.icon" [color]="row.template.color" [size]="18" />
-            {{ row.template.name }}
-          </span>
-
-          <select
-            class="wizard__field"
-            [attr.aria-label]="row.template.name + ' target type'"
-            [value]="row.target_type"
-            (change)="onTypeChange(row.template.key, $event)"
+      <div class="wizard__chips">
+        @for (template of templates(); track template.key) {
+          <button
+            type="button"
+            class="wizard__chip"
+            [class.wizard__chip--selected]="isSelected(template.key)"
+            [attr.aria-pressed]="isSelected(template.key)"
+            (click)="toggle(template.key)"
           >
-            <option value="min">At least</option>
-            <option value="max">At most</option>
-          </select>
+            <app-icon [name]="template.icon" [color]="template.color" [size]="18" />
+            {{ template.name }}
+          </button>
+        }
+      </div>
 
-          <input
-            class="wizard__field wizard__field--value"
-            type="number"
-            min="0"
-            [attr.aria-label]="row.template.name + ' target value'"
-            [value]="row.target_value ?? ''"
-            (input)="onValueInput(row.template.key, $event)"
-          />
+      <div class="wizard__actions">
+        <app-button variant="secondary" (click)="requestClose()">Skip for now</app-button>
+        <app-button [disabled]="!canContinue()" (click)="next()">Continue</app-button>
+      </div>
+    </section>
+  } @else {
+    <section class="wizard">
+      <h3 class="wizard__heading">Set your targets</h3>
+      <p class="wizard__intro">You can change everything else later in Goals.</p>
 
-          <span class="wizard__row-unit">{{ row.template.unit }} / {{ row.template.period }}</span>
-        </li>
-      }
-    </ul>
+      <ul class="wizard__rows">
+        @for (row of rows(); track row.template.key) {
+          <li
+            class="wizard__row"
+            [class.wizard__row--saved]="row.saved"
+            [class.wizard__row--failed]="row.failed"
+          >
+            <span class="wizard__row-name">
+              <app-icon [name]="row.template.icon" [color]="row.template.color" [size]="18" />
+              {{ row.template.name }}
+            </span>
 
-    <div class="wizard__actions">
-      <app-button variant="secondary" (click)="back()">Back</app-button>
-    </div>
-  </section>
-}
+            <app-select
+              class="wizard__type"
+              [label]="row.template.name + ' target type'"
+              [options]="targetTypeOptions"
+              [ngModel]="row.target_type"
+              [disabled]="row.saved || saving()"
+              (ngModelChange)="setTargetType(row.template.key, $event)"
+            />
+
+            <span class="wizard__target" [style.--goal-color]="row.template.color">
+              <app-number-stepper
+                [value]="row.target_value"
+                [step]="row.template.quick_action_step ?? 1"
+                [min]="0"
+                [ariaLabel]="row.template.name + ' target, ' + targetUnitLabel(row.template)"
+                [invalid]="!row.valid"
+                [disabled]="row.saved || saving()"
+                (valueChange)="setTargetValue(row.template.key, $event)"
+              />
+              <span class="wizard__row-unit">{{ targetUnitLabel(row.template) }}</span>
+            </span>
+
+            @if (row.saved) {
+              <span class="wizard__row-status">Saved</span>
+            } @else if (row.failed) {
+              <span class="wizard__row-status wizard__row-status--error" role="alert">
+                Couldn't save. Try again.
+              </span>
+            }
+          </li>
+        }
+      </ul>
+
+      <div class="wizard__actions">
+        <app-button variant="secondary" [disabled]="saving()" (click)="back()">Back</app-button>
+        <app-button [disabled]="!canSubmit()" [loading]="saving()" (click)="submit()">
+          {{ submitLabel() }}
+        </app-button>
+      </div>
+    </section>
+  }
+</app-modal>

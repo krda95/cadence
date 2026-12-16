@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 
@@ -10,6 +10,7 @@ import { ScrollHeader } from '@shared/components/scroll-header/scroll-header';
 import { scoreBand } from '@shared/utils/score-band';
 import { RouterLink } from '@angular/router';
 import { reloadOnAssistantUpdate } from '@shared/utils/reload-on-assistant-update';
+import { OnboardingService } from '@features/onboarding/onboarding.service';
 
 @Component({
   selector: 'app-today',
@@ -19,6 +20,7 @@ import { reloadOnAssistantUpdate } from '@shared/utils/reload-on-assistant-updat
 })
 export class Today {
   private readonly goalsService = inject(GoalsService);
+  readonly onboarding = inject(OnboardingService);
 
   readonly selectedDate = signal(this.getTodayDate());
   readonly editingGoalId = signal<string | null>(null);
@@ -27,6 +29,9 @@ export class Today {
   readonly errorGoalId = signal<string | null>(null);
 
   constructor() {
+    // The setup hint is shown once: leaving Today counts as having seen it.
+    inject(DestroyRef).onDestroy(() => this.onboarding.dismissTodayHint());
+
     reloadOnAssistantUpdate(() => {
       this.goalsResource.reload();
       this.scoreResource.reload();

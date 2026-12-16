@@ -23,6 +23,8 @@ import { AuthService } from '@core/services/auth.service';
 import { Logo } from '@shared/ui/logo/logo';
 import { AssistantPanel } from '@features/assistant/assistant-panel/assistant-panel';
 import { LucideBot } from '@lucide/angular';
+import { OnboardingService } from '@features/onboarding/onboarding.service';
+import { OnboardingWizard } from '@features/onboarding/onboarding-wizard/onboarding-wizard';
 
 @Component({
   selector: 'app-app-layout',
@@ -40,6 +42,7 @@ import { LucideBot } from '@lucide/angular';
     LucideChevronUp,
     AssistantPanel,
     LucideBot,
+    OnboardingWizard,
   ],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.scss',
@@ -47,6 +50,8 @@ import { LucideBot } from '@lucide/angular';
 export class AppLayout {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  /** Injected here so the wizard can open itself for new accounts as soon as the app loads. */
+  readonly onboarding = inject(OnboardingService);
 
   readonly isUserMenuOpen = signal(false);
   readonly currentUser = this.authService.currentUser;

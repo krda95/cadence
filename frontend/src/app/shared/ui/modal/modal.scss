@@ -15,6 +15,11 @@
     width: min(32rem, calc(100% - 2rem));
   }
 
+  // For content laid out in columns, e.g. the setup wizard's targets table.
+  &--xl {
+    width: min(40rem, calc(100% - 2rem));
+  }
+
   &::backdrop {
     background: rgb(0 0 0 / 55%);
     backdrop-filter: blur(4px);

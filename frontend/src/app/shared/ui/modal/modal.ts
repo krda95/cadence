@@ -4,11 +4,16 @@ import { Component, ElementRef, effect, input, output, viewChild } from '@angula
   selector: 'app-modal',
   templateUrl: './modal.html',
   styleUrl: './modal.scss',
+  host: {
+    // `<app-modal title="…">` would also leave a native title attribute on the host, which the
+    // browser shows as a tooltip over the whole dialog. The title is rendered in the header.
+    '[attr.title]': 'null',
+  },
 })
 export class Modal {
   readonly open = input(false);
   readonly title = input.required<string>();
-  readonly size = input<'md' | 'lg'>('md');
+  readonly size = input<'md' | 'lg' | 'xl'>('md');
 
   /**
    * When set, Escape, the backdrop and × do not close the dialog; they emit `closeRequested`

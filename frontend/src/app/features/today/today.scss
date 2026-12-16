@@ -9,6 +9,36 @@
   gap: var(--space-8);
   width: 100%;
 
+  &__hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    padding: var(--space-3) var(--space-4);
+
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  &__hint-text {
+    margin: 0;
+  }
+
+  &__hint-close {
+    padding: 0 var(--space-1);
+
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+
+    font-size: 1.25rem;
+    line-height: 1;
+
+    cursor: pointer;
+  }
+
   &__header {
     display: flex;
     align-items: center;
