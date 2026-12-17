@@ -6,7 +6,12 @@ import { AuthService } from '@core/services/auth.service';
 import { OnboardingStatus, UserProfile } from '@models/loginModel';
 import { ChangelogRelease } from '@models/whatsNewModel';
 import changelog from './whats-new.json';
-import { shouldShowLatest, sortNewestFirst, WhatsNewService } from './whats-new.service';
+import {
+  newAccountFinishedFirstRun,
+  shouldShowLatest,
+  sortNewestFirst,
+  WhatsNewService,
+} from './whats-new.service';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { environment } from '../../../environments/environment';
 
@@ -183,5 +188,77 @@ describe('WhatsNewService.acknowledge', () => {
 
     expect(auth.currentUser()).toBeNull();
     http.expectNone(url);
+  });
+});
+
+describe('WhatsNewService: first onboarding run', () => {
+  let auth: AuthService;
+  let service: WhatsNewService;
+  let http: HttpTestingController;
+
+  const url = `${environment.apiUrl}/me/whats-new`;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    auth = TestBed.inject(AuthService);
+    service = TestBed.inject(WhatsNewService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  function finishOnboarding(status: 'completed' | 'dismissed'): void {
+    auth.currentUser.update((u) => (u ? { ...u, onboarding_status: status } : u));
+    TestBed.tick();
+  }
+
+  it.each(['completed', 'dismissed'] as const)(
+    'acknowledges the latest release when onboarding goes from pending to %s',
+    (status) => {
+      auth.currentUser.set(user('pending', null));
+      TestBed.tick();
+
+      finishOnboarding(status);
+
+      expect(http.expectOne(url).request.body).toEqual({ release_id: service.latest.id });
+      expect(service.isDialogOpen()).toBe(false);
+    },
+  );
+
+  it('does not acknowledge on a rerun from Settings', () => {
+    auth.currentUser.set(user('completed', null));
+    TestBed.tick();
+
+    finishOnboarding('dismissed');
+
+    http.expectNone(url);
+    expect(service.isDialogOpen()).toBe(true);
+  });
+
+  it('does not carry pending over to the next signed-in account', () => {
+    auth.currentUser.set(user('pending', null));
+    TestBed.tick();
+    auth.currentUser.set(null);
+    TestBed.tick();
+
+    auth.currentUser.set(user('completed', null));
+    TestBed.tick();
+
+    http.expectNone(url);
+  });
+});
+
+describe('newAccountFinishedFirstRun', () => {
+  it.each([
+    ['pending', 'completed', true],
+    ['pending', 'dismissed', true],
+    ['pending', 'pending', false],
+    ['pending', null, false],
+    ['completed', 'dismissed', false],
+    [null, 'completed', false],
+  ] as const)('%s → %s gives %s', (previous, current, expected) => {
+    expect(newAccountFinishedFirstRun(previous, current)).toBe(expected);
   });
 });
