@@ -7,6 +7,15 @@ import { AuthService } from '@core/services/auth.service';
 import { UserProfile } from '@models/loginModel';
 import { OnboardingService } from '@features/onboarding/onboarding.service';
 import { Settings } from './settings';
+import { WhatsNewService } from '@features/whats-new/whats-new.service';
+import { ChangelogRelease } from '@models/whatsNewModel';
+
+const release = (id: number, date: string): ChangelogRelease => ({
+  id,
+  date,
+  title: `Release ${id}`,
+  description: `What changed in ${id}`,
+});
 
 describe('Settings', () => {
   let fixture: ComponentFixture<Settings>;
@@ -66,5 +75,59 @@ describe('Settings', () => {
     button!.click();
 
     expect(onboarding.isOpen()).toBe(true);
+  });
+});
+
+describe("Settings: What's New", () => {
+  let fixture: ComponentFixture<Settings>;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const releases = [release(3, '2027-02-01'), release(2, '2027-01-10'), release(1, '2026-12-17')];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Settings],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: WhatsNewService, useValue: { releases, latest: releases[0] } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Settings);
+    fixture.detectChanges();
+  });
+
+  it('has a section the dialog can link to', () => {
+    expect(el().querySelector('#settings-whats-new')?.textContent).toContain("What's New");
+  });
+
+  it('lists versions newest first', () => {
+    const labels = fixture.componentInstance.releaseOptions.map((option) => option.label);
+
+    expect(labels).toEqual([
+      'Release 3 · Feb 1, 2027',
+      'Release 2 · Jan 10, 2027',
+      'Release 1 · Dec 17, 2026',
+    ]);
+  });
+
+  it('shows the latest release by default', () => {
+    expect(el().querySelector('.release__description')?.textContent).toContain('What changed in 3');
+  });
+
+  it('shows the release picked in the dropdown', () => {
+    el()
+      .querySelector<HTMLButtonElement>('#settings-whats-new ~ app-select .select__trigger')!
+      .click();
+    fixture.detectChanges();
+
+    Array.from(el().querySelectorAll<HTMLElement>('.select__option'))
+      .find((option) => option.textContent?.includes('Release 1'))!
+      .click();
+    fixture.detectChanges();
+
+    expect(el().querySelector('.release__title')?.textContent).toContain('Release 1');
+    expect(el().querySelector('.release__description')?.textContent).toContain('What changed in 1');
   });
 });
