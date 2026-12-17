@@ -1,0 +1,12 @@
+.whats-new {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.whats-new__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

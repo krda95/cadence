@@ -84,4 +84,35 @@ describe('AppLayout', () => {
 
     expect(component.isUserMenuOpen()).toBe(false);
   });
+
+  describe("What's New dialog", () => {
+    const signIn = (user: Partial<UserProfile>) => {
+      TestBed.inject(AuthService).currentUser.set({
+        display_name: 'Ada',
+        email: 'ada@example.com',
+        profileInitial: 'A',
+        ...user,
+      } as UserProfile);
+      fixture.detectChanges();
+    };
+
+    it('shows when the latest release has not been seen', () => {
+      signIn({ onboarding_status: 'completed', last_seen_whats_new_release_id: null });
+
+      expect(el().querySelector('app-whats-new-dialog')).toBeTruthy();
+    });
+
+    it('stays hidden once the latest release has been seen', () => {
+      signIn({ onboarding_status: 'completed', last_seen_whats_new_release_id: 999 });
+
+      expect(el().querySelector('app-whats-new-dialog')).toBeNull();
+    });
+
+    it('gives way to the wizard for a new account', () => {
+      signIn({ onboarding_status: 'pending', last_seen_whats_new_release_id: null });
+
+      expect(el().querySelector('app-onboarding-wizard')).toBeTruthy();
+      expect(el().querySelector('app-whats-new-dialog')).toBeNull();
+    });
+  });
 });
