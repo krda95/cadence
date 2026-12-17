@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "date": "2026-11-09",
+    "title": "Progress Chart (26.11.1)",
+    "description": "The Dashboard now has a chart of your scores. Switch between weekly and monthly views to see how your consistency changes over time."
+  },
+  {
+    "id": 2,
+    "date": "2026-11-16",
+    "title": "Weekly Goals in Your Daily Score (26.11.2)",
+    "description": "Once a weekly goal is reached or exceeded, it now counts in your daily score. Weekly entries are tagged, including in History, so you can see where your week stands."
+  },
+  {
+    "id": 3,
+    "date": "2026-11-19",
+    "title": "Quick Actions (26.11.3)",
+    "description": "Log progress with one tap. Each goal can have a quick action, such as +1, +0.25 or a simple check."
+  },
+  {
+    "id": 4,
+    "date": "2026-11-28",
+    "title": "Sign in with Google (26.11.4)",
+    "description": "You can now create an account and sign in with Google, no extra password needed."
+  },
+  {
+    "id": 5,
+    "date": "2026-12-01",
+    "title": "Account Settings (26.12.1)",
+    "description": "Manage your account in Settings: change your password, or delete your account when you no longer need it."
+  },
+  {
+    "id": 6,
+    "date": "2026-12-16",
+    "title": "Onboarding Wizard (26.12.2)",
+    "description": "New here? A short wizard helps you create your first goals from predefined templates. You can re-run it anytime from Settings."
+  }
+]

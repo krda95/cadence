@@ -5,8 +5,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db_session
 from app.dependencies.auth import CurrentUser, get_current_user
 from app.models.profile import Profile
-from app.schemas.profile import OnboardingStatusUpdate, ProfileResponse
+from app.schemas.profile import (
+    OnboardingStatusUpdate,
+    ProfileResponse,
+    WhatsNewAcknowledge,
+)
 from app.services.avatar_service import AvatarService
+from app.services.whats_new import build_whats_new_ack_statement
 
 router = APIRouter(tags=["Users"])
 
@@ -38,6 +43,7 @@ async def get_my_profile(
         display_name=profile.display_name,
         avatar_url=avatar_url,
         onboarding_status=profile.onboarding_status,
+        last_seen_whats_new_release_id=profile.last_seen_whats_new_release_id,
         created_at=profile.created_at,
         updated_at=profile.updated_at,
         has_password="email" in current_user.providers,
@@ -58,6 +64,22 @@ async def update_my_onboarding_status(
 
     profile.onboarding_status = payload.status
 
+    await session.commit()
+
+
+@router.patch("/me/whats-new", status_code=status.HTTP_204_NO_CONTENT)
+async def acknowledge_whats_new(
+    payload: WhatsNewAcknowledge,
+    current_user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> None:
+    await session.execute(
+        build_whats_new_ack_statement(
+            current_user.id,
+            current_user.username,
+            payload.release_id,
+        )
+    )
     await session.commit()
 
 
@@ -114,6 +136,7 @@ async def upload_my_avatar(
         display_name=profile.display_name,
         avatar_url=profile.avatar_url,
         onboarding_status=profile.onboarding_status,
+        last_seen_whats_new_release_id=profile.last_seen_whats_new_release_id,
         created_at=profile.created_at,
         updated_at=profile.updated_at,
         has_password="email" in current_user.providers,

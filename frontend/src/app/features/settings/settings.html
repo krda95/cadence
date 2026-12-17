@@ -135,6 +135,31 @@
     </button>
   </section>
 
+  <section class="settings-section" aria-labelledby="settings-whats-new">
+    <h2 class="settings-section__title" id="settings-whats-new">What's New</h2>
+
+    <app-select
+      label="Version"
+      [options]="releaseOptions"
+      [ngModel]="selectedReleaseId()"
+      (ngModelChange)="selectedReleaseId.set($event)"
+    />
+
+    <!-- Stays in the DOM so screen readers announce each newly picked release. -->
+    <div class="release-detail" aria-live="polite">
+      <!-- One-item loop keyed by id: picking another release re-creates the card, so it fades in. -->
+      @for (release of [selectedRelease()]; track release.id) {
+        <article class="release" animate.enter="release--in">
+          <time class="release__date" [attr.datetime]="release.date">
+            {{ release.date | date: 'MMMM d, y' }}
+          </time>
+          <h3 class="release__title">{{ release.title }}</h3>
+          <p class="release__description">{{ release.description }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
   <section class="settings-section" aria-labelledby="settings-about">
     <h2 class="settings-section__title" id="settings-about">About</h2>
 

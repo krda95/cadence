@@ -1,0 +1,15 @@
+<app-modal title="What's New" [open]="true" (closed)="onClosed()">
+  <article class="whats-new" aria-labelledby="whats-new-release-title">
+    <p class="whats-new__eyebrow">
+      <svg lucideSparkles aria-hidden="true"></svg>
+      <time [attr.datetime]="release.date">{{ release.date | date: 'MMMM d, y' }}</time>
+    </p>
+    <h3 class="whats-new__title" id="whats-new-release-title">{{ release.title }}</h3>
+    <p class="whats-new__description">{{ release.description }}</p>
+
+    <div class="whats-new__actions">
+      <app-button variant="secondary" (click)="viewAll()">View all updates</app-button>
+      <app-button (click)="gotIt()">Got it</app-button>
+    </div>
+  </article>
+</app-modal>

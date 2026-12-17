@@ -20,4 +20,5 @@ export interface UserProfile {
   has_password: boolean;
   profileInitial: string;
   onboarding_status?: OnboardingStatus | null;
+  last_seen_whats_new_release_id?: number | null;
 }

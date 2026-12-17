@@ -25,6 +25,8 @@ import { AssistantPanel } from '@features/assistant/assistant-panel/assistant-pa
 import { LucideBot } from '@lucide/angular';
 import { OnboardingService } from '@features/onboarding/onboarding.service';
 import { OnboardingWizard } from '@features/onboarding/onboarding-wizard/onboarding-wizard';
+import { WhatsNewService } from '@features/whats-new/whats-new.service';
+import { WhatsNewDialog } from '@features/whats-new/whats-new-dialog/whats-new-dialog';
 
 @Component({
   selector: 'app-app-layout',
@@ -43,6 +45,8 @@ import { OnboardingWizard } from '@features/onboarding/onboarding-wizard/onboard
     AssistantPanel,
     LucideBot,
     OnboardingWizard,
+    OnboardingWizard,
+    WhatsNewDialog,
   ],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.scss',
@@ -60,6 +64,8 @@ export class AppLayout {
   private readonly userTrigger = viewChild<ElementRef<HTMLButtonElement>>('userTrigger');
   private readonly nav = viewChild<ElementRef<HTMLElement>>('nav');
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly whatsNew = inject(WhatsNewService);
 
   private pillX: number | null = null;
 
