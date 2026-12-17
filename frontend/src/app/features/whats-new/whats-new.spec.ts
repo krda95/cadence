@@ -5,8 +5,10 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuthService } from '@core/services/auth.service';
 import { OnboardingStatus, UserProfile } from '@models/loginModel';
 import { ChangelogRelease } from '@models/whatsNewModel';
-import changelog from './changelog.json';
+import changelog from './whats-new.json';
 import { shouldShowLatest, sortNewestFirst, WhatsNewService } from './whats-new.service';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { environment } from '../../../environments/environment';
 
 function user(
   onboarding_status: OnboardingStatus | null,
@@ -65,8 +67,28 @@ describe('shouldShowLatest', () => {
     expect(shouldShowLatest(user('pending', null), 2, false)).toBe(false);
   });
 
-  it('waits while the wizard is open (rerun from Settings)', () => {
+  it('waits while the wizard is open (rerun from Settings', () => {
     expect(shouldShowLatest(user('completed', null), 2, true)).toBe(false);
+  });
+
+  it('show whats-new if user dismissed onboarding wizard', () => {
+    expect(shouldShowLatest(user('dismissed', null), 2, false)).toBe(true);
+  });
+
+  it('dont show whats-new if user dismissed onboarding wizard and have same version', () => {
+    expect(shouldShowLatest(user('dismissed', 2), 2, false)).toBe(false);
+  });
+
+  it('show whats-new if user dismissed onboarding wizard and have old version', () => {
+    expect(shouldShowLatest(user('dismissed', 2), 3, false)).toBe(true);
+  });
+
+  it('dont show whats-new if user hasnt ever seen onboarding wizard but have open onboarding', () => {
+    expect(shouldShowLatest(user(null, 2), 3, true)).toBe(false);
+  });
+
+  it('show whats-new if user hasnt ever seen onboarding wizard but dont have open onboarding', () => {
+    expect(shouldShowLatest(user(null, 2), 3, false)).toBe(true);
   });
 
   it('stays hidden until the profile is loaded', () => {
@@ -103,5 +125,63 @@ describe('WhatsNewService', () => {
     TestBed.tick();
 
     expect(service.isDialogOpen()).toBe(false);
+  });
+});
+
+describe('WhatsNewService.acknowledge', () => {
+  let auth: AuthService;
+  let service: WhatsNewService;
+  let http: HttpTestingController;
+
+  const url = `${environment.apiUrl}/me/whats-new`;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    auth = TestBed.inject(AuthService);
+    service = TestBed.inject(WhatsNewService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('updates the cached profile and sends PATCH with the release id', () => {
+    auth.currentUser.set(user(null, null));
+
+    service.acknowledge(2);
+
+    expect(auth.currentUser()?.last_seen_whats_new_release_id).toBe(2);
+    const req = http.expectOne(url);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ release_id: 2 });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('never lowers the cached value', () => {
+    auth.currentUser.set(user(null, 5));
+
+    service.acknowledge(3);
+
+    expect(auth.currentUser()?.last_seen_whats_new_release_id).toBe(5);
+    http.expectOne(url).flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('keeps the dialog closed for this session when the request fails', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    auth.currentUser.set(user(null, null));
+    expect(service.isDialogOpen()).toBe(true);
+
+    service.acknowledge(service.latest.id);
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(service.isDialogOpen()).toBe(false);
+  });
+
+  it('does nothing without a signed-in user', () => {
+    service.acknowledge(1);
+
+    expect(auth.currentUser()).toBeNull();
+    http.expectNone(url);
   });
 });
