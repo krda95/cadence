@@ -145,14 +145,19 @@
       (ngModelChange)="selectedReleaseId.set($event)"
     />
 
-    @let release = selectedRelease();
-    <article class="release" aria-live="polite">
-      <time class="release__date" [attr.datetime]="release.date">
-        {{ release.date | date: 'MMMM d, y' }}
-      </time>
-      <h3 class="release__title">{{ release.title }}</h3>
-      <p class="release__description">{{ release.description }}</p>
-    </article>
+    <!-- Stays in the DOM so screen readers announce each newly picked release. -->
+    <div class="release-detail" aria-live="polite">
+      <!-- One-item loop keyed by id: picking another release re-creates the card, so it fades in. -->
+      @for (release of [selectedRelease()]; track release.id) {
+        <article class="release" animate.enter="release--in">
+          <time class="release__date" [attr.datetime]="release.date">
+            {{ release.date | date: 'MMMM d, y' }}
+          </time>
+          <h3 class="release__title">{{ release.title }}</h3>
+          <p class="release__description">{{ release.description }}</p>
+        </article>
+      }
+    </div>
   </section>
 
   <section class="settings-section" aria-labelledby="settings-about">

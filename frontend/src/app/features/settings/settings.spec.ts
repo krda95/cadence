@@ -106,9 +106,9 @@ describe("Settings: What's New", () => {
     const labels = fixture.componentInstance.releaseOptions.map((option) => option.label);
 
     expect(labels).toEqual([
-      'Release 3 · Feb 1, 2027',
-      'Release 2 · Jan 10, 2027',
-      'Release 1 · Dec 17, 2026',
+      'Release 3',
+      'Release 2',
+      'Release 1',
     ]);
   });
 

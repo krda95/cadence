@@ -1,4 +1,4 @@
-import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 
 import { LucideArrowRight, LucidePencil, LucideSparkles } from '@lucide/angular';
 
@@ -11,7 +11,7 @@ import { ChangePassword } from './change-password/change-password';
 import { DeleteAccount } from './delete-account/delete-account';
 import { OnboardingService } from '@features/onboarding/onboarding.service';
 
-import { DatePipe, formatDate } from '@angular/common';
+import { DatePipe } from '@angular/common';
 
 import { FormsModule } from '@angular/forms';
 
@@ -48,7 +48,6 @@ export class Settings {
   readonly failedAvatarUrl = signal<string | null>(null);
 
   private readonly whatsNew = inject(WhatsNewService);
-  private readonly locale = inject(LOCALE_ID);
 
   /** The url to render, or null when there is none or it failed, so we fall back to the initial. */
   hasAvatarImage(url: string | null | undefined): string | null {
@@ -59,10 +58,13 @@ export class Settings {
     return this.loadedAvatarUrl() === url;
   }
 
-  /** Newest first, as WhatsNewService sorts them. */
+  /**
+   * Newest first, as WhatsNewService sorts them. Title only: a long label gets cut on a phone,
+   * and the date is shown in the card under the dropdown anyway.
+   */
   readonly releaseOptions: SelectOption[] = this.whatsNew.releases.map((release) => ({
     value: String(release.id),
-    label: `${release.title} · ${formatDate(release.date, 'MMM d, y', this.locale)}`,
+    label: release.title,
   }));
 
   readonly selectedReleaseId = signal(String(this.whatsNew.latest.id));

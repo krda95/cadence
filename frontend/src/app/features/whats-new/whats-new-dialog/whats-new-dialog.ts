@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { LucideSparkles } from '@lucide/angular';
 
 import { Button } from '@shared/ui/button/button';
 import { Modal } from '@shared/ui/modal/modal';
@@ -8,7 +9,7 @@ import { WhatsNewService } from '../whats-new.service';
 
 @Component({
   selector: 'app-whats-new-dialog',
-  imports: [Button, DatePipe, Modal],
+  imports: [Button, DatePipe, LucideSparkles, Modal],
   templateUrl: './whats-new-dialog.html',
   styleUrl: './whats-new-dialog.scss',
 })
