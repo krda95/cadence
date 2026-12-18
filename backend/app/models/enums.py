@@ -40,3 +40,13 @@ class GoalTemplateKey(str, Enum):
     READING = "reading"
     MEDITATION = "meditation"
     SCREEN_TIME = "screen_time"
+
+
+class NotificationType(str, Enum):
+    DAILY_REMINDER = "daily_reminder"
+
+
+class NotificationStatus(str, Enum):
+    PENDING = "pending"
+    SENT = "sent"
+    FAILED = "failed"
