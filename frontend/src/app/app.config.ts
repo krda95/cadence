@@ -1,4 +1,5 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideServiceWorker } from '@angular/service-worker';
 import {
   ActivatedRouteSnapshot,
   provideRouter,
@@ -40,5 +41,11 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withInterceptors([coldStartInterceptor, authInterceptor, timezoneInterceptor]),
     ),
+    // Off in `ng serve`; registered once the app is idle (or after 30 s) so it never
+    // competes with the first, possibly slow, API request.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

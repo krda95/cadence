@@ -1,0 +1,21 @@
+{
+  "name": "Cadence",
+  "short_name": "Cadence",
+  "description": "Make progress, one day at a time.",
+  "id": "/",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "theme_color": "#15171c",
+  "background_color": "#15171c",
+  "icons": [
+    { "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512x512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
