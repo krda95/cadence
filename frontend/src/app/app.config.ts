@@ -1,4 +1,11 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideServiceWorker } from '@angular/service-worker';
 import {
   ActivatedRouteSnapshot,
   provideRouter,
@@ -12,6 +19,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { timezoneInterceptor } from './core/interceptors/timezone.interceptor';
 import { coldStartInterceptor } from './core/interceptors/cold-start.interceptor';
+import { SwRecoveryService } from './core/services/sw-recovery.service';
 
 const usesAuthLayout = (snapshot: ActivatedRouteSnapshot): boolean =>
   snapshot.pathFromRoot.some((route) => route.component === AuthLayout) ||
@@ -40,5 +48,14 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withInterceptors([coldStartInterceptor, authInterceptor, timezoneInterceptor]),
     ),
+    // Off in `ng serve`; registered once the app is idle (or after 30 s) so it never
+    // competes with the first, possibly slow, API request.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
+    provideAppInitializer(() => {
+      inject(SwRecoveryService);
+    }),
   ],
 };

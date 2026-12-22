@@ -206,6 +206,24 @@ alembic downgrade -1
 
 ---
 
+## Web Push (VAPID)
+
+Powiadomienia push wymagają pary kluczy VAPID. Bez nich backend działa normalnie, tylko `POST /notifications/test` zwraca `503`.
+
+Zmienne w `.env` (i te same w środowisku na Renderze):
+
+```env
+VAPID_PUBLIC_KEY=...    # publiczny, base64url (87 znaków)
+VAPID_PRIVATE_KEY=...   # prywatny, base64url (43 znaki), nigdy w repo
+VAPID_SUBJECT=https://cadence-4ww.pages.dev   # albo mailto:adres
+```
+
+Klucz publiczny musi być taki sam jak `vapidPublicKey` w `frontend/src/environments/environment*.ts`.
+
+Nowa para kluczy (np. `npx web-push generate-vapid-keys`) unieważnia wszystkie istniejące subskrypcje: użytkownicy muszą ponownie włączyć powiadomienia.
+
+---
+
 ## Testy
 
 ### Wszystkie testy

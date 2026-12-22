@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     openai_api_key: str
     openai_model: str = "gpt-6.1-terra"
 
+    # Web Push (VAPID). Optional: without them the app runs, only sending pushes is off.
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = None
+    vapid_subject: str | None = None  # contact for push services, e.g. "mailto:you@example.com"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

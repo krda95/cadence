@@ -10,7 +10,9 @@ from app.core.timezone import (
     DEFAULT_TIMEZONE_NAME,
     TIMEZONE_HEADER,
     get_request_timezone,
+    get_request_timezone_name,
     parse_timezone,
+    parse_timezone_name,
     set_request_timezone,
 )
 from app.dependencies.auth import CurrentUser, get_current_user
@@ -55,6 +57,33 @@ def test_parse_timezone_falls_back_to_utc(name):
 )
 def test_parse_timezone_accepts_iana_names(name):
     assert parse_timezone(name).key == name
+
+
+@pytest.mark.parametrize(
+    "name",
+    [None, "", "Not/AZone", "../etc/passwd", "x" * 500],
+)
+def test_parse_timezone_name_rejects_missing_or_invalid(name):
+    assert parse_timezone_name(name) is None
+
+
+def test_parse_timezone_name_accepts_iana_name():
+    assert parse_timezone_name("Europe/Warsaw") == "Europe/Warsaw"
+
+
+def test_request_timezone_name_follows_header():
+    set_request_timezone("Europe/Warsaw")
+
+    assert get_request_timezone_name() == "Europe/Warsaw"
+
+
+@pytest.mark.parametrize("name", [None, "Not/AZone"])
+def test_request_timezone_name_is_none_without_valid_header(name):
+    # The UTC fallback is for computing "today"; it must never be stored as the user's zone.
+    set_request_timezone(name)
+
+    assert get_request_timezone_name() is None
+    assert get_request_timezone().key == DEFAULT_TIMEZONE_NAME
 
 
 @pytest.mark.parametrize(
