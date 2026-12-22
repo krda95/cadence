@@ -17,7 +17,7 @@ export type TestOutcome =
 
 /**
  * Push on this device: its status, asking for permission, registering it with the API.
- * Must not inject AuthService: AuthService.logout() calls into this service.
+ * Must not inject AuthService: AuthService.signOut() calls into this service.
  */
 @Injectable({ providedIn: 'root' })
 export class PushNotificationsService {

@@ -112,7 +112,7 @@ export class DeleteAccount {
       .pipe(finalize(() => this.isDeleting.set(false)))
       .subscribe({
         next: () => {
-          this.authService.logout();
+          this.authService.signOut();
           void this.router.navigate(['/login'], {
             replaceUrl: true,
             state: { accountDeleted: true },

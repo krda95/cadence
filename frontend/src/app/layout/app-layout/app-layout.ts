@@ -129,7 +129,7 @@ export class AppLayout {
   }
 
   logout(): void {
-    this.authService.logout();
+    this.authService.signOut();
     this.router.navigate(['/login']);
   }
 

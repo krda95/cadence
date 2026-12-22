@@ -91,7 +91,7 @@ describe('DeleteAccount', () => {
 
   it('sends the password, signs out and returns to sign-in', async () => {
     await create(true);
-    const logout = vi.spyOn(TestBed.inject(AuthService), 'logout');
+    const logout = vi.spyOn(TestBed.inject(AuthService), 'signOut');
     component.open();
     type('secret');
 
@@ -121,7 +121,7 @@ describe('DeleteAccount', () => {
 
   it('keeps the account and the form when the password is wrong', async () => {
     await create(true);
-    const logout = vi.spyOn(TestBed.inject(AuthService), 'logout');
+    const logout = vi.spyOn(TestBed.inject(AuthService), 'signOut');
     component.open();
     type('nope');
 

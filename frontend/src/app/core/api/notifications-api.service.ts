@@ -16,8 +16,8 @@ import { environment } from '../../../environments/environment';
 export class NotificationsApiService {
   private readonly http = inject(HttpClient);
   /**
-   * Skips every interceptor. Used only at logout: with an expired token the auth interceptor
-   * would try a refresh and call `logout()` again from inside `logout()`.
+   * Skips every interceptor. Used only at sign-out: with an expired token the auth interceptor
+   * would try a refresh and, if that failed, log out again in the middle of signing out.
    */
   private readonly rawHttp = new HttpClient(inject(HttpBackend));
   private readonly apiUrl = `${environment.apiUrl}/notifications`;

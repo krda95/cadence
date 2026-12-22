@@ -107,10 +107,20 @@ export class AuthService {
     return this.getAccessToken() !== null;
   }
 
-  logout(): void {
-    // First, while the token is still there: this device must not keep getting this user's reminders.
+  /**
+   * The user chose to sign out (or deleted the account): this device must stop getting their
+   * reminders, e.g. on a shared computer. Forget it first, while the token is still there.
+   */
+  signOut(): void {
     this.pushNotifications.forgetDevice(this.getAccessToken());
+    this.logout();
+  }
 
+  /**
+   * Ends the session only. Also used when the app forces a logout (e.g. the refresh failed): the
+   * device stays subscribed, and signing in again re-links it, so reminders keep coming.
+   */
+  logout(): void {
     localStorage.removeItem(this.accessTokenKey);
     localStorage.removeItem(this.refreshTokenKey);
     this.assistantHistory.clearHistory();
