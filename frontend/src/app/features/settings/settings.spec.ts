@@ -33,6 +33,14 @@ describe('Settings', () => {
     fixture = TestBed.createComponent(Settings);
   });
 
+  it('shows the Notifications section', () => {
+    fixture.detectChanges();
+
+    const heading = el().querySelector('#settings-notifications');
+    expect(heading?.textContent?.trim()).toBe('Notifications');
+    expect(el().querySelector('app-notification-settings')).toBeTruthy();
+  });
+
   it('shows a skeleton instead of placeholder text until the profile is known', () => {
     fixture.detectChanges();
 
