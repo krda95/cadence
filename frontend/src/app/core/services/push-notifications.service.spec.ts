@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SwPush } from '@angular/service-worker';
@@ -188,5 +189,180 @@ describe('PushNotificationsService', () => {
     const service = setup();
 
     expect(await service.sendTest()).toEqual({ kind: 'failed' });
+  });
+
+  describe('syncDevice', () => {
+    it('re-registers an existing subscription and saves the new id', async () => {
+      permission = 'granted';
+      const subscription = fakeSubscription();
+      swPush.subscription = of(subscription);
+      api.registerSubscription.mockReturnValue(of({ id: 'id-2' }));
+      const service = setup();
+
+      await service.syncDevice();
+
+      expect(api.registerSubscription).toHaveBeenCalledWith(subscription.toJSON());
+      expect(savedId).toBe('id-2');
+      expect(service.status()).toBe('enabled');
+    });
+
+    it('deletes a saved id when the subscription is gone', async () => {
+      permission = 'granted';
+      savedId = 'old';
+      const service = setup();
+
+      await service.syncDevice();
+
+      expect(api.deleteSubscription).toHaveBeenCalledWith('old');
+      expect(savedId).toBeNull();
+      expect(api.registerSubscription).not.toHaveBeenCalled();
+    });
+
+    it('deletes a saved id when permission was revoked', async () => {
+      permission = 'denied';
+      savedId = 'old';
+      swPush.subscription = of(fakeSubscription());
+      const service = setup();
+
+      await service.syncDevice();
+
+      expect(api.deleteSubscription).toHaveBeenCalledWith('old');
+      expect(api.registerSubscription).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when nothing is saved and not subscribed', async () => {
+      const service = setup();
+
+      await service.syncDevice();
+
+      expect(api.registerSubscription).not.toHaveBeenCalled();
+      expect(api.deleteSubscription).not.toHaveBeenCalled();
+    });
+
+    it('swallows API errors', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      permission = 'granted';
+      swPush.subscription = of(fakeSubscription());
+      api.registerSubscription.mockReturnValue(httpError(500));
+      const service = setup();
+
+      await expect(service.syncDevice()).resolves.toBeUndefined();
+
+      savedId = 'old';
+      swPush.subscription = of(null);
+      api.deleteSubscription.mockReturnValue(httpError(500));
+
+      await expect(service.syncDevice()).resolves.toBeUndefined();
+    });
+  });
+
+  describe('watchSession', () => {
+    function watch(service: PushNotificationsService) {
+      const user = signal<{ id: string } | null>(null);
+      TestBed.runInInjectionContext(() => service.watchSession(user));
+      return user;
+    }
+
+    it('syncs once after the user appears, and again after signing in anew', () => {
+      const service = setup();
+      const syncDevice = vi.spyOn(service, 'syncDevice').mockResolvedValue();
+      const user = watch(service);
+
+      TestBed.tick();
+      expect(syncDevice).not.toHaveBeenCalled();
+
+      user.set({ id: '1' });
+      TestBed.tick();
+      expect(syncDevice).toHaveBeenCalledTimes(1);
+
+      user.set({ id: '1' });
+      TestBed.tick();
+      expect(syncDevice).toHaveBeenCalledTimes(1);
+
+      user.set(null);
+      TestBed.tick();
+      user.set({ id: '2' });
+      TestBed.tick();
+      expect(syncDevice).toHaveBeenCalledTimes(2);
+    });
+
+    it('does nothing outside the browser', () => {
+      platform.isBrowser = false;
+      const service = setup();
+      const syncDevice = vi.spyOn(service, 'syncDevice').mockResolvedValue();
+      const user = watch(service);
+
+      user.set({ id: '1' });
+      TestBed.tick();
+
+      expect(syncDevice).not.toHaveBeenCalled();
+    });
+
+    it('re-syncs when the browser replaces the subscription while signed in', () => {
+      const service = setup();
+      const syncDevice = vi.spyOn(service, 'syncDevice').mockResolvedValue();
+      const user = watch(service);
+
+      swPush.pushSubscriptionChanges.next({ oldSubscription: null, newSubscription: null });
+      expect(syncDevice).not.toHaveBeenCalled();
+
+      user.set({ id: '1' });
+      TestBed.tick();
+      swPush.pushSubscriptionChanges.next({ oldSubscription: null, newSubscription: null });
+
+      expect(syncDevice).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('forgetDevice', () => {
+    it('deletes with the token, unsubscribes and clears the id', () => {
+      savedId = 'id-1';
+      const service = setup();
+
+      service.forgetDevice('t0k');
+
+      expect(api.deleteSubscriptionWithToken).toHaveBeenCalledWith('id-1', 't0k');
+      expect(swPush.unsubscribe).toHaveBeenCalledTimes(1);
+      expect(savedId).toBeNull();
+    });
+
+    it('unsubscribes even when DELETE fails', () => {
+      savedId = 'id-1';
+      api.deleteSubscriptionWithToken.mockReturnValue(httpError(401));
+      const service = setup();
+
+      expect(() => service.forgetDevice('expired')).not.toThrow();
+      expect(swPush.unsubscribe).toHaveBeenCalledTimes(1);
+      expect(savedId).toBeNull();
+    });
+
+    it('ignores an unsubscribe error', async () => {
+      swPush.unsubscribe.mockRejectedValue(new Error('Not subscribed to push notifications.'));
+      const service = setup();
+
+      expect(() => service.forgetDevice('t0k')).not.toThrow();
+      // Let the rejected promise settle: an unhandled rejection would fail the run.
+      await Promise.resolve();
+    });
+
+    it('skips DELETE without a saved id or without a token', () => {
+      const service = setup();
+
+      service.forgetDevice('t0k');
+      savedId = 'id-1';
+      service.forgetDevice(null);
+
+      expect(api.deleteSubscriptionWithToken).not.toHaveBeenCalled();
+      expect(swPush.unsubscribe).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not touch the service worker when it is off', () => {
+      swPush.isEnabled = false;
+      const service = setup();
+
+      service.forgetDevice('t0k');
+
+      expect(swPush.unsubscribe).not.toHaveBeenCalled();
+    });
   });
 });

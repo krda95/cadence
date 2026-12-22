@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, Signal, signal, untracked } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { firstValueFrom } from 'rxjs';
 
@@ -106,8 +106,78 @@ export class PushNotificationsService {
     }
   }
 
-  /** Re-registers this device with the API. Filled in by the start-up sync task. */
-  async syncDevice(): Promise<void> {}
+  /**
+   * Brings the server in line with this browser: re-posts a live subscription (refreshes the
+   * timezone and moves ownership to the signed-in user), or removes the saved one if the browser
+   * lost it or permission was revoked. Never throws.
+   */
+  async syncDevice(): Promise<void> {
+    try {
+      await this.refresh();
+
+      const subscription = this.subscription();
+      if (this.permission() === 'granted' && subscription) {
+        await this.register(subscription);
+        return;
+      }
+
+      const savedId = this.platform.getSavedId();
+      if (savedId) {
+        this.platform.saveId(null);
+        await firstValueFrom(this.api.deleteSubscription(savedId));
+      }
+    } catch (error) {
+      console.warn('Push device sync failed', error);
+    }
+  }
+
+  /**
+   * Syncs this device each time someone signs in (once `/me` succeeded, so the API is awake), and
+   * when the browser replaces the subscription while the app is open. Call from an injection
+   * context, once.
+   */
+  watchSession(user: Signal<unknown | null>): void {
+    if (!this.platform.isBrowser) {
+      return;
+    }
+
+    let signedIn = false;
+
+    effect(() => {
+      const isSignedIn = user() !== null;
+      if (isSignedIn && !signedIn) {
+        untracked(() => void this.syncDevice());
+      }
+      signedIn = isSignedIn;
+    });
+
+    // The event's subscriptions do not survive postMessage reliably, so read the current one.
+    this.swPush?.pushSubscriptionChanges.subscribe(() => {
+      if (signedIn) {
+        void this.syncDevice();
+      }
+    });
+  }
+
+  /**
+   * Logout: stop this device from getting the previous user's reminders. Synchronous and
+   * fire-and-forget; the DELETE carries the token explicitly because the session is about to go.
+   * Even if the DELETE fails, unsubscribing kills the endpoint and the sender drops it on 404/410.
+   */
+  forgetDevice(accessToken: string | null): void {
+    const savedId = this.platform.getSavedId();
+    if (savedId && accessToken) {
+      this.api.deleteSubscriptionWithToken(savedId, accessToken).subscribe({ error: () => {} });
+    }
+
+    this.platform.saveId(null);
+    this.subscription.set(null);
+
+    if (this.swPush?.isEnabled) {
+      // Rejects when there was no subscription; nothing to do then.
+      this.swPush.unsubscribe().catch(() => {});
+    }
+  }
 
   private async register(subscription: PushSubscription): Promise<void> {
     const { id } = await firstValueFrom(this.api.registerSubscription(subscription.toJSON()));

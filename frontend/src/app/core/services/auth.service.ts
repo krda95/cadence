@@ -21,11 +21,13 @@ import {
   ResetPasswordRequest,
 } from '@models/resetModel';
 import { AssistantHistoryService } from '@features/assistant/services/assistant-history.service';
+import { PushNotificationsService } from './push-notifications.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly assistantHistory = inject(AssistantHistoryService);
+  private readonly pushNotifications = inject(PushNotificationsService);
   private readonly apiAuthUrl = `${environment.apiUrl}/auth`;
   private readonly apiMeUrl = `${environment.apiUrl}/me`;
   /** Lives at the API root, outside `/api/v1`. */
@@ -106,6 +108,9 @@ export class AuthService {
   }
 
   logout(): void {
+    // First, while the token is still there: this device must not keep getting this user's reminders.
+    this.pushNotifications.forgetDevice(this.getAccessToken());
+
     localStorage.removeItem(this.accessTokenKey);
     localStorage.removeItem(this.refreshTokenKey);
     this.assistantHistory.clearHistory();
