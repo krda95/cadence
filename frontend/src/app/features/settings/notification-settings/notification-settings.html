@@ -1,0 +1,77 @@
+@if (loadError()) {
+  <div class="notification-settings__load-error">
+    <p class="notification-settings__note" role="alert">Couldn't load notification settings.</p>
+    <app-button variant="secondary" (click)="load()">Retry</app-button>
+  </div>
+} @else if (preferences(); as prefs) {
+  <div class="notification-settings">
+    <app-switch
+      label="Daily reminder"
+      description="A nudge to log today's goals."
+      [checked]="switchChecked()"
+      [disabled]="switchDisabled()"
+      [busy]="busy()"
+      (toggled)="onToggle($event)"
+    />
+
+    @if (prefs.daily_reminder_enabled) {
+      <div class="notification-settings__row">
+        <label class="notification-settings__label" for="reminder-time">Reminder time</label>
+        <input
+          id="reminder-time"
+          class="notification-settings__time"
+          type="time"
+          required
+          [value]="prefs.reminder_time"
+          [disabled]="busy()"
+          (change)="onTimeChange($event)"
+        />
+      </div>
+    }
+
+    <div class="notification-settings__device">
+      @switch (status()) {
+        @case ('checking') {
+          <p class="notification-settings__note">Checking this device…</p>
+        }
+        @case ('unsupported') {
+          <p class="notification-settings__note">
+            Push notifications aren't supported in this browser.
+          </p>
+        }
+        @case ('ios-install') {
+          <p class="notification-settings__note">
+            On iPhone, add Cadence to your Home Screen first (Share → Add to Home Screen).
+          </p>
+        }
+        @case ('denied') {
+          <p class="notification-settings__note">
+            Notifications are blocked. Allow them in your browser settings.
+          </p>
+        }
+        @case ('enabled') {
+          <p class="notification-settings__note notification-settings__note--ok">
+            Enabled on this device
+          </p>
+          <app-button variant="secondary" [loading]="testing()" (click)="onSendTest()">
+            Send test
+          </app-button>
+        }
+        @case ('available') {
+          @if (prefs.daily_reminder_enabled) {
+            <app-button variant="secondary" [loading]="busy()" (click)="onEnableDevice()">
+              Enable on this device
+            </app-button>
+          }
+        }
+      }
+    </div>
+
+    <p class="notification-settings__message" aria-live="polite">{{ message() }}</p>
+  </div>
+} @else {
+  <div class="notification-settings" aria-busy="true">
+    <div class="notification-settings__skeleton notification-settings__skeleton--switch"></div>
+    <div class="notification-settings__skeleton notification-settings__skeleton--note"></div>
+  </div>
+}

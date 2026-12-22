@@ -20,6 +20,8 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { timezoneInterceptor } from './core/interceptors/timezone.interceptor';
 import { coldStartInterceptor } from './core/interceptors/cold-start.interceptor';
 import { SwRecoveryService } from './core/services/sw-recovery.service';
+import { AuthService } from './core/services/auth.service';
+import { PushNotificationsService } from './core/services/push-notifications.service';
 
 const usesAuthLayout = (snapshot: ActivatedRouteSnapshot): boolean =>
   snapshot.pathFromRoot.some((route) => route.component === AuthLayout) ||
@@ -56,6 +58,8 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       inject(SwRecoveryService);
+      // Re-registers this device after sign-in; never blocks start-up.
+      inject(PushNotificationsService).watchSession(inject(AuthService).currentUser);
     }),
   ],
 };

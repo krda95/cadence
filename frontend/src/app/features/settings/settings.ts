@@ -9,6 +9,7 @@ import { AvatarEditor } from './avatar-editor/avatar-editor';
 import { RouterLink } from '@angular/router';
 import { ChangePassword } from './change-password/change-password';
 import { DeleteAccount } from './delete-account/delete-account';
+import { NotificationSettings } from './notification-settings/notification-settings';
 import { OnboardingService } from '@features/onboarding/onboarding.service';
 
 import { DatePipe } from '@angular/common';
@@ -28,6 +29,7 @@ import { WhatsNewService } from '@features/whats-new/whats-new.service';
     LucidePencil,
     RouterLink,
     DeleteAccount,
+    NotificationSettings,
     Select,
     DatePipe,
     FormsModule,

@@ -1,0 +1,23 @@
+<div class="switch">
+  <div class="switch__text">
+    <span class="switch__label" [id]="labelId">{{ label() }}</span>
+
+    @if (description()) {
+      <span class="switch__description" [id]="descriptionId">{{ description() }}</span>
+    }
+  </div>
+
+  <button
+    type="button"
+    role="switch"
+    class="switch__control"
+    [attr.aria-checked]="checked()"
+    [attr.aria-labelledby]="labelId"
+    [attr.aria-describedby]="description() ? descriptionId : null"
+    [attr.aria-busy]="busy() || null"
+    [disabled]="disabled()"
+    (click)="toggle()"
+  >
+    <span class="switch__knob" aria-hidden="true"></span>
+  </button>
+</div>

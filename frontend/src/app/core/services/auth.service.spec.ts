@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { AuthService } from './auth.service';
+import { PushNotificationsService } from './push-notifications.service';
 import { UserProfile } from '@models/loginModel';
 import { environment } from '../../../environments/environment';
 
@@ -54,5 +55,45 @@ describe('AuthService.setOnboardingStatus', () => {
 
     expect(service.currentUser()?.onboarding_status).toBe('dismissed');
     expect(consoleError).toHaveBeenCalled();
+  });
+});
+
+describe('AuthService sign-out', () => {
+  let tokenAtForget: string | null | undefined;
+  const forgetDevice = vi.fn((token: string | null) => {
+    // Read storage at call time: the device must be forgotten before the session is cleared.
+    tokenAtForget = localStorage.getItem('access_token');
+    return token;
+  });
+
+  beforeEach(() => {
+    forgetDevice.mockClear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: PushNotificationsService, useValue: { forgetDevice } },
+      ],
+    });
+    localStorage.setItem('access_token', 'acc');
+    localStorage.setItem('refresh_token', 'ref');
+  });
+
+  it('signOut forgets this device with the current token before clearing the session', () => {
+    TestBed.inject(AuthService).signOut();
+
+    expect(forgetDevice).toHaveBeenCalledWith('acc');
+    expect(tokenAtForget).toBe('acc');
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('refresh_token')).toBeNull();
+  });
+
+  it('logout clears the session but keeps this device subscribed', () => {
+    // Forced logout (e.g. refresh failed): after signing in again, reminders keep coming.
+    TestBed.inject(AuthService).logout();
+
+    expect(forgetDevice).not.toHaveBeenCalled();
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('refresh_token')).toBeNull();
   });
 });

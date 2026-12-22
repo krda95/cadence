@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { AuthService } from '@core/services/auth.service';
 import { UserProfile } from '@models/loginModel';
@@ -28,6 +28,19 @@ describe('AppLayout', () => {
     fixture = TestBed.createComponent(AppLayout);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('Log out signs out on purpose, which also forgets this device', () => {
+    const auth = TestBed.inject(AuthService);
+    const signOut = vi.spyOn(auth, 'signOut').mockImplementation(() => {});
+    const logout = vi.spyOn(auth, 'logout');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    component.logout();
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(logout).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(['/login']);
   });
 
   it('makes the logo a link to the dashboard', () => {

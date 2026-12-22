@@ -21,11 +21,13 @@ import {
   ResetPasswordRequest,
 } from '@models/resetModel';
 import { AssistantHistoryService } from '@features/assistant/services/assistant-history.service';
+import { PushNotificationsService } from './push-notifications.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly assistantHistory = inject(AssistantHistoryService);
+  private readonly pushNotifications = inject(PushNotificationsService);
   private readonly apiAuthUrl = `${environment.apiUrl}/auth`;
   private readonly apiMeUrl = `${environment.apiUrl}/me`;
   /** Lives at the API root, outside `/api/v1`. */
@@ -105,6 +107,19 @@ export class AuthService {
     return this.getAccessToken() !== null;
   }
 
+  /**
+   * The user chose to sign out (or deleted the account): this device must stop getting their
+   * reminders, e.g. on a shared computer. Forget it first, while the token is still there.
+   */
+  signOut(): void {
+    this.pushNotifications.forgetDevice(this.getAccessToken());
+    this.logout();
+  }
+
+  /**
+   * Ends the session only. Also used when the app forces a logout (e.g. the refresh failed): the
+   * device stays subscribed, and signing in again re-links it, so reminders keep coming.
+   */
   logout(): void {
     localStorage.removeItem(this.accessTokenKey);
     localStorage.removeItem(this.refreshTokenKey);
