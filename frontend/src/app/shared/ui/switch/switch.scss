@@ -1,0 +1,106 @@
+:host {
+  display: block;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  &__label {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__description {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__control {
+    --track-width: 2.75rem;
+    --track-height: 1.625rem;
+    --knob-size: 1.25rem;
+    --knob-gap: calc((var(--track-height) - var(--knob-size)) / 2);
+
+    position: relative;
+    flex-shrink: 0;
+
+    width: var(--track-width);
+    height: var(--track-height);
+    padding: 0;
+
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-active);
+
+    cursor: pointer;
+    transition:
+      background-color var(--transition-normal),
+      border-color var(--transition-normal);
+
+    // A larger, invisible hit area for fingers (44 px).
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -0.5rem;
+    }
+
+    &[aria-checked='true'] {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &[aria-busy='true'] {
+      cursor: progress;
+    }
+  }
+
+  &__knob {
+    position: absolute;
+    top: 50%;
+    left: var(--knob-gap);
+
+    width: var(--knob-size);
+    height: var(--knob-size);
+
+    border-radius: 50%;
+    background: var(--color-text-secondary);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+
+    transform: translateY(-50%);
+    transition:
+      transform var(--transition-normal),
+      background-color var(--transition-normal);
+  }
+
+  &__control[aria-checked='true'] &__knob {
+    background: var(--color-button-text);
+    transform: translate(calc(var(--track-width) - var(--knob-size) - 2 * var(--knob-gap) - 2px), -50%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__control,
+    &__knob {
+      transition: none;
+    }
+  }
+}
