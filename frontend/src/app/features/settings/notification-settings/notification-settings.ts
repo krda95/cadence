@@ -43,7 +43,12 @@ export class NotificationSettings {
   readonly testing = signal(false);
   readonly message = signal('');
 
+  /** Where the user just moved the switch, shown at once while permission and saving run. */
+  private readonly pendingReminder = signal<boolean | null>(null);
+
   readonly reminderOn = computed(() => this.preferences()?.daily_reminder_enabled ?? false);
+  /** What the switch shows: the requested value while saving, then the server's again. */
+  readonly switchChecked = computed(() => this.pendingReminder() ?? this.reminderOn());
   /** Turning off is always allowed: the reminder may have been turned on on another device. */
   readonly switchDisabled = computed(() => !this.reminderOn() && CANNOT_ENABLE.has(this.status()));
 
@@ -63,6 +68,8 @@ export class NotificationSettings {
   async onToggle(turnOn: boolean): Promise<void> {
     this.message.set('');
     this.busy.set(true);
+    // Move the knob now; if anything below fails it slides back to the server's value.
+    this.pendingReminder.set(turnOn);
 
     try {
       // Subscribe first: if permission is refused, nothing is saved and the switch stays off.
@@ -80,6 +87,7 @@ export class NotificationSettings {
     } catch {
       this.message.set(SAVE_FAILED);
     } finally {
+      this.pendingReminder.set(null);
       this.busy.set(false);
     }
   }

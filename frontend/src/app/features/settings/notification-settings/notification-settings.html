@@ -8,7 +8,7 @@
     <app-switch
       label="Daily reminder"
       description="A nudge to log today's goals."
-      [checked]="prefs.daily_reminder_enabled"
+      [checked]="switchChecked()"
       [disabled]="switchDisabled()"
       [busy]="busy()"
       (toggled)="onToggle($event)"

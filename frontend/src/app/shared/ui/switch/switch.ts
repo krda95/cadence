@@ -16,7 +16,10 @@ export class Switch {
   readonly description = input<string>();
   readonly checked = input(false);
   readonly disabled = input(false);
-  /** Waiting for something (e.g. the permission prompt): not clickable, announced as busy. */
+  /**
+   * Waiting for something (e.g. the permission prompt): clicks are ignored and it is announced as
+   * busy, but it is not dimmed, so the knob that has just moved does not look broken.
+   */
   readonly busy = input(false);
 
   readonly toggled = output<boolean>();
@@ -26,6 +29,7 @@ export class Switch {
   readonly descriptionId = `${this.id}-description`;
 
   toggle(): void {
+    if (this.busy()) return;
     this.toggled.emit(!this.checked());
   }
 }

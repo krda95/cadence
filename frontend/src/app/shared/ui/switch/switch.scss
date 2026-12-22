@@ -30,6 +30,11 @@
     --track-height: 1.625rem;
     --knob-size: 1.25rem;
     --knob-gap: calc((var(--track-height) - var(--knob-size)) / 2);
+    // Grows on press, towards where the knob will go (hints the direction, like iOS).
+    --knob-width: var(--knob-size);
+    // Fast start, gentle stop, no overshoot: close to a critically damped spring. CSS transitions
+    // retarget from the current position, so a quick second tap reverses without a jump.
+    --switch-motion: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 
     position: relative;
     flex-shrink: 0;
@@ -44,19 +49,24 @@
 
     cursor: pointer;
     transition:
-      background-color var(--transition-normal),
-      border-color var(--transition-normal);
+      background-color var(--switch-motion),
+      border-color var(--switch-motion);
 
-    // A larger, invisible hit area for fingers (44 px).
+    // Invisible hit area of at least 44 px for fingers: (44 - 26) / 2 = 9 px around the track.
     &::before {
       content: '';
       position: absolute;
-      inset: -0.5rem;
+      inset: -0.5625rem;
     }
 
     &[aria-checked='true'] {
       border-color: var(--color-primary);
       background: var(--color-primary);
+    }
+
+    // Feedback on press, not on release.
+    &:active:not(:disabled):not([aria-busy='true']) {
+      --knob-width: calc(var(--knob-size) + 0.25rem);
     }
 
     &:focus-visible {
@@ -69,8 +79,13 @@
       cursor: not-allowed;
     }
 
+    // Busy is not dimmed: the knob has already moved and should look settled, just not clickable.
     &[aria-busy='true'] {
       cursor: progress;
+    }
+
+    @media (prefers-contrast: more) {
+      border-color: var(--color-text-secondary);
     }
   }
 
@@ -79,22 +94,28 @@
     top: 50%;
     left: var(--knob-gap);
 
-    width: var(--knob-size);
+    width: var(--knob-width);
     height: var(--knob-size);
 
-    border-radius: 50%;
+    border-radius: 999px;
     background: var(--color-text-secondary);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
 
     transform: translateY(-50%);
     transition:
-      transform var(--transition-normal),
-      background-color var(--transition-normal);
+      transform var(--switch-motion),
+      width var(--switch-motion),
+      background-color var(--switch-motion);
   }
 
+  // Dark knob on the mint track: a light one would be ~1.4:1 against it, below the 3:1 a control needs.
   &__control[aria-checked='true'] &__knob {
     background: var(--color-button-text);
-    transform: translate(calc(var(--track-width) - var(--knob-size) - 2 * var(--knob-gap) - 2px), -50%);
+    // Anchored to the right edge, so a press stretches it to the left.
+    transform: translate(
+      calc(var(--track-width) - var(--knob-width) - 2 * var(--knob-gap) - 2px),
+      -50%
+    );
   }
 
   @media (prefers-reduced-motion: reduce) {

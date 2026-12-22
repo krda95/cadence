@@ -67,7 +67,10 @@ describe('NotificationSettings', () => {
   }
 
   async function settle(): Promise<void> {
+    // The component awaits plain promises (permission, then saving) that Angular does not track,
+    // so also let one macrotask pass for the whole chain to finish.
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
   }
 
@@ -123,6 +126,58 @@ describe('NotificationSettings', () => {
       expect(calls).toEqual(['enable', 'patch']);
       expect(api.updatePreferences).toHaveBeenCalledWith({ daily_reminder_enabled: true });
       expect(switchButton().getAttribute('aria-checked')).toBe('true');
+    });
+
+    it('moves the switch at once while turning on, before permission and saving finish', async () => {
+      let finish!: (result: string) => void;
+      push.enable.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      await render();
+
+      switchButton().click();
+      fixture.detectChanges();
+
+      expect(switchButton().getAttribute('aria-checked')).toBe('true');
+      expect(switchButton().getAttribute('aria-busy')).toBe('true');
+
+      finish('enabled');
+      await settle();
+
+      expect(switchButton().getAttribute('aria-checked')).toBe('true');
+      expect(switchButton().hasAttribute('aria-busy')).toBe(false);
+    });
+
+    it('slides back when turning on fails', async () => {
+      let finish!: (result: string) => void;
+      push.enable.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      await render();
+
+      switchButton().click();
+      fixture.detectChanges();
+      expect(switchButton().getAttribute('aria-checked')).toBe('true');
+
+      finish('dismissed');
+      await settle();
+
+      expect(switchButton().getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('moves the switch at once while turning off', async () => {
+      api.getPreferences.mockReturnValue(of(prefs({ daily_reminder_enabled: true })));
+      const pending = new Subject<NotificationPreferences>();
+      api.updatePreferences.mockReturnValue(pending);
+      status.set('enabled');
+      await render();
+
+      switchButton().click();
+      fixture.detectChanges();
+
+      expect(switchButton().getAttribute('aria-checked')).toBe('false');
+
+      pending.next(prefs({ daily_reminder_enabled: false }));
+      pending.complete();
+      await settle();
+
+      expect(switchButton().getAttribute('aria-checked')).toBe('false');
     });
 
     it('turning on on an enabled device only saves the preference', async () => {

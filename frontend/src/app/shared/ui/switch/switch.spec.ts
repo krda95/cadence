@@ -65,6 +65,13 @@ describe('Switch', () => {
     expect(emitted).toEqual([]);
   });
 
+  it('does not dim while busy: it is not disabled, only ignores clicks', () => {
+    render({ busy: true, checked: true });
+
+    expect(button().disabled).toBe(false);
+    expect(button().getAttribute('aria-checked')).toBe('true');
+  });
+
   it('is labelled by its label text and described by its description', () => {
     render({ description: "A nudge to log today's goals." });
 
