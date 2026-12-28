@@ -24,7 +24,10 @@ class Settings(BaseSettings):
     # Web Push (VAPID). Optional: without them the app runs, only sending pushes is off.
     vapid_public_key: str | None = None
     vapid_private_key: str | None = None
-    vapid_subject: str | None = None  # contact for push services, e.g. "mailto:you@example.com"
+    vapid_subject: str | None = (
+        None  # contact for push services, e.g. "mailto:you@example.com"
+    )
+    cron_secret: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

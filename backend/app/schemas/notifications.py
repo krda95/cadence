@@ -7,7 +7,9 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 # The backend POSTs to the subscription endpoint, so only real push services are accepted
 # (otherwise a user could make our server send requests to any URL: SSRF).
-ALLOWED_PUSH_HOSTS = frozenset({"fcm.googleapis.com", "updates.push.services.mozilla.com"})
+ALLOWED_PUSH_HOSTS = frozenset(
+    {"fcm.googleapis.com", "updates.push.services.mozilla.com"}
+)
 ALLOWED_PUSH_HOST_SUFFIXES = (".push.apple.com", ".notify.windows.com")
 
 _HH_MM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -77,3 +79,13 @@ class PushTestResult(BaseModel):
     sent: int
     removed: int
     failed: int
+
+
+class ReminderRunResponse(BaseModel):
+    """Counts of one reminder run; shown in the scheduler's execution history."""
+
+    candidates: int
+    due: int
+    sent: int
+    failed: int
+    skipped: int
