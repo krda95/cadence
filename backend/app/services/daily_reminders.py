@@ -20,9 +20,9 @@ from app.services.daily_reminder_queries import (
     build_record_result,
 )
 from app.services.daily_reminder_rules import (
-    REMINDER_TITLE,
+    REMINDER_BODY,
     due_local_date,
-    reminder_body,
+    reminder_title,
 )
 from app.services.notification_sender import (
     DeliveryResult,
@@ -115,7 +115,7 @@ async def _remind_user(
         delivery = await sender.send_to_user(
             session,
             user_id,
-            build_push_payload(REMINDER_TITLE, reminder_body(missing)),
+            build_push_payload(reminder_title(missing), REMINDER_BODY),
         )
         sent = delivery.sent > 0
 
