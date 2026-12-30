@@ -5,9 +5,9 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from app.services.daily_reminder_rules import (
-    REMINDER_TITLE,
+    REMINDER_BODY,
     due_local_date,
-    reminder_body,
+    reminder_title,
 )
 
 WARSAW = "Europe/Warsaw"
@@ -75,13 +75,13 @@ def test_invalid_zone_returns_none(caplog):
     assert "Mars/Base" not in caplog.text
 
 
-def test_title():
-    assert REMINDER_TITLE == "Cadence"
+def test_body():
+    assert REMINDER_BODY == "Take a minute to check in today."
 
 
-def test_body_singular():
-    assert reminder_body(1) == "1 daily goal left to log today"
+def test_title_singular():
+    assert reminder_title(1) == "1 daily goal left to log"
 
 
-def test_body_plural():
-    assert reminder_body(3) == "3 daily goals left to log today"
+def test_title_plural():
+    assert reminder_title(3) == "3 daily goals left to log"

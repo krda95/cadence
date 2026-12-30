@@ -38,8 +38,8 @@ Freemium model (future consideration).
 - [x] Quick Increment
 - [x] Google OAuth, Change Password, Close Account
 - [x] Change weekly entry status
-- [ ] Privacy Policy & Terms of Service pages
-- [ ] Onboarding Wizard
+- [x] Privacy Policy & Terms of Service pages
+- [x] Onboarding Wizard
 - [ ] Goal Templates
 
 ### Phase 2 – AI Coach 2.0
@@ -52,18 +52,18 @@ Freemium model (future consideration).
 
 ### Phase 3 – Automation
 
+- [x] Web Push Notifications
 - [ ] Notification Preferences
 - [ ] Scheduler
 - [ ] RabbitMQ + Celery
-- [ ] Web Push Notifications
 - [ ] Weekly AI Reports
 
 ### Phase 4 – Product Maturity
 
-- [ ] Public landing page (app homepage instead of /login)
+- [x] Public landing page (app homepage instead of /login)
 - [ ] Own domain + Supabase Custom Domain
 - [ ] Google OAuth branding verification
-- [ ] What's New
+- [x] What's New
 - [ ] Passkeys
 - [ ] Advanced Analytics
 - [ ] Subscriptions & Payments

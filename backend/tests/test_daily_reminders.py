@@ -135,8 +135,8 @@ async def test_payload_counts_missing_goals(sender):
     _, user_id, payload = sender.send_to_user.await_args.args
     notification = payload["notification"]
     assert user_id == user.user_id
-    assert notification["title"] == "Cadence"
-    assert notification["body"] == "3 daily goals left to log today"
+    assert notification["title"] == "3 daily goals left to log"
+    assert notification["body"] == "Take a minute to check in today."
     assert notification["data"]["onActionClick"]["default"]["url"] == "/today"
 
 
